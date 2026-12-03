@@ -158,7 +158,7 @@ test("manual barcode validation accepts only supported GTIN lengths with a check
 });
 
 test("manual label details produce a qualified published-warning result", async ({ page }) => {
-  const checkedAt = "2026-10-07T10:00:00.000Z";
+  const checkedAt = "2026-12-03T10:00:00.000Z";
   await page.addInitScript(() => {
     Object.defineProperty(window.navigator, "clipboard", {
       configurable: true,
@@ -172,7 +172,7 @@ test("manual label details produce a qualified published-warning result", async 
       verdict: "EAT",
       matchLevel: "none",
       observation: {
-        productName: "Sample product",
+        productName: "Bake Haus Cake & Custard",
         brand: null,
         barcode: null,
         batchCode: null,
@@ -202,11 +202,13 @@ test("manual label details produce a qualified published-warning result", async 
   await page.route("**/api/share", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ url: "http://localhost:3000/s/shared-check" }) }));
 
   await page.goto("/search?mode=details");
-  await page.getByLabel("Product name").fill("Sample product");
+  await page.getByLabel("Product name").fill("Bake Haus Cake & Custard");
   await page.getByRole("button", { name: "Check published warnings" }).click();
   await expect(page.getByRole("heading", { name: "No matching warning found" })).toBeFocused();
   await expect(page.getByRole("heading", { name: "EAT", exact: true })).toHaveCount(0);
   await expect(page.getByText("This checks published warnings, not whether food is safe to eat.").first()).toBeVisible();
+  await expect(page.getByText("This check does not include alerts published only by Food Standards Scotland.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Check Food Standards Scotland alerts" })).toHaveAttribute("href", "https://www.foodstandards.gov.scot/alerts");
   await expect(page.getByText("Food Standards Agency")).toBeVisible();
   await expect(page.getByText("UK", { exact: true }).last()).toBeVisible();
   await page.getByRole("button", { name: "Share result" }).click();

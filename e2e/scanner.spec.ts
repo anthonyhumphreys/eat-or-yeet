@@ -67,6 +67,7 @@ test("Oreo scan checks immediately, releases the rear camera, and offers optiona
   });
   await page.goto("/scan");
   await expect(page.getByRole("heading", { name: "No matching warning found" })).toBeFocused();
+  await expect(page.getByRole("link", { name: "Check Food Standards Scotland alerts" })).toHaveCount(0);
   await expect(page.getByLabel("Product name")).toHaveCount(0);
   await expect(page.getByLabel("Where did you buy this food?")).toHaveCount(0);
   expect(checks).toHaveLength(1);
