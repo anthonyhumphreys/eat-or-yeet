@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 
 import { getPublicShare } from "@/db/queries";
 import { Button } from "@/components/ui/button";
+import { ScottishAlertsNote } from "@/components/verdict/scottish-alerts-note";
 
 const headlines = {
   EAT: "No matching warning found",
@@ -67,7 +68,12 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
           {hasCoverage && share.productName ? <div className="mt-6 border-t border-current/20 pt-4"><p className="text-xs font-bold uppercase tracking-wide">Official warning</p><p className="mt-2 text-lg font-semibold">{share.productName}</p></div> : null}
         </section>
 
-        {isNoMatch ? <p className="mt-4 rounded-xl border p-4 text-sm leading-6"><strong>No matching warning found.</strong> This checks published warnings, not whether food is safe to eat. Follow storage instructions, use-by dates, and official food-safety advice.</p> : null}
+        {isNoMatch ? (
+          <div className="mt-4 rounded-xl border p-4 text-sm leading-6">
+            <p><strong>No matching warning found.</strong> This checks published warnings, not whether food is safe to eat. Follow storage instructions, use-by dates, and official food-safety advice.</p>
+            {hasCoverage && share.datasetRegions.includes("UK") ? <ScottishAlertsNote /> : null}
+          </div>
+        ) : null}
 
         <section className="mt-5 rounded-xl border p-5" aria-labelledby="share-data-heading">
           <h2 id="share-data-heading" className="font-black">Check details</h2>

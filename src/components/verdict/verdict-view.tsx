@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { ScottishAlertsNote } from "@/components/verdict/scottish-alerts-note";
 import type { DatasetStatus, VerdictResult } from "@/lib/domain/types";
 import { publicOfficialSource } from "@/lib/incidents/public-source";
 
@@ -184,6 +185,7 @@ export function VerdictView({ result, onReset, onEdit, onRetry }: { result: Verd
           <h1 id="verdict-heading" ref={headingRef} tabIndex={-1} className="mt-6 max-w-3xl text-4xl font-black leading-[.98] tracking-[-0.035em] focus-visible:outline-none sm:text-6xl">{view.headline}</h1>
           <p className="mt-5 text-lg font-bold">{view.subheading}</p>
           <p className="mt-2 max-w-xl leading-7 text-foreground/75 dark:text-foreground/80">{view.summary}</p>
+          {result.verdict === "EAT" && regions.includes("UK") ? <ScottishAlertsNote /> : null}
           {result.observation.productName ? <p className="mt-5 text-sm leading-6"><span className="font-semibold">Product: {result.observation.productName}</span>{result.observation.brand ? ` · ${result.observation.brand}` : ""}</p> : null}
           {topMatch ? (
             <div className="mt-6 rounded-lg bg-background/70 p-4 text-foreground">
