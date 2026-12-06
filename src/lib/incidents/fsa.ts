@@ -62,7 +62,7 @@ function exactBatchCode(value: string | null): string | null {
 }
 
 function fsaDateBounds(note: string): Pick<NormalisedTarget, "dateFrom" | "dateTo"> | null {
-  const inclusiveCutoff = /^all\s+best[-\s]+before\s+dates\s+up\s+to\s+and\s+including\s+(\d{1,2}\s+[a-z]+\s+\d{4})\.?$/i.exec(note);
+  const inclusiveCutoff = /^(?:all\s+(?:best[-\s]+before\s+)?dates\s+)?up\s+to\s+and\s+including\s+((?:\d{1,2}\s+)?[a-z]+\s+\d{4})\.?$/i.exec(note);
   const bounds = parseDateBounds(inclusiveCutoff?.[1] ?? note, true);
   if (inclusiveCutoff && bounds) return { dateFrom: null, dateTo: bounds.dateTo };
   return bounds;
