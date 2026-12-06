@@ -103,18 +103,22 @@ describe("FSA official alert imports", () => {
     expect(incident.status).toBe("active");
   });
 
-  it.each(["Lightly Salted", "Salt & Vinegar"])("matches Penguin Bites %s through the inclusive FSA cutoff", (flavour) => {
-    const name = `Penguin Bites ${flavour} Flavour Baked Snack Crackers`;
+  it.each([
+    ["FSA-AA-56-2026", "Penguin Bites Lightly Salted Flavour Baked Snack Crackers", "All best before dates up to and including 15 May 2027", "2027-05-14", "2027-05-15", "2027-05-16"],
+    ["FSA-AA-56-2026", "Penguin Bites Salt & Vinegar Flavour Baked Snack Crackers", "All best before dates up to and including 15 May 2027", "2027-05-14", "2027-05-15", "2027-05-16"],
+    ["FSA-AA-54-2026-update-1", "Healthy Fit Vegan Protein Bar Hazelnut Nougat", "Up to and including October 2027", "2027-09-30", "2027-10-31", "2027-11-01"],
+    ["FSA-AA-40-2026", "Lay's Sour Cream & Dill Crisps", "All dates up to and including 31 October 2026", "2026-10-30", "2026-10-31", "2026-11-01"],
+  ])("matches %s (%s) through the inclusive FSA cutoff", (id, name, description, before, cutoff, after) => {
     const imported = parseFsaDetail({
-      ...fsaDetail("FSA-AA-56-2026"),
+      ...fsaDetail(id),
       productDetails: [{
         productName: name,
-        batchDescription: [{ bestBeforeDescription: "All best before dates up to and including 15 May 2027" }],
+        batchDescription: [{ bestBeforeDescription: description }],
       }],
     });
     const product = imported.targets.find((target) => target.type === "product")!;
     expect(product.dateFrom ?? null).toBeNull();
-    expect(product.dateTo?.toISOString()).toBe("2027-05-15T00:00:00.000Z");
+    expect(product.dateTo?.toISOString()).toBe(`${cutoff}T00:00:00.000Z`);
     const match = (bestBefore: string | null) => matchIncident({
       ...emptyObservation(),
       productName: name,
@@ -137,9 +141,22 @@ describe("FSA official alert imports", () => {
       }],
     });
     expect(match(null)).not.toBeNull();
-    expect(match("2027-05-14")).not.toBeNull();
-    expect(match("2027-05-15")).not.toBeNull();
-    expect(match("2027-05-16")).toBeNull();
+    expect(match(before)).not.toBeNull();
+    expect(match(cutoff)).not.toBeNull();
+    expect(match(after)).toBeNull();
+  });
+
+  it("keeps both bounds on an explicitly stated FSA range", () => {
+    const imported = parseFsaDetail({
+      ...fsaDetail("FSA-PRIN-03-2026"),
+      productDetails: [{
+        productName: "Two-sided date range",
+        batchDescription: [{ useByDescription: "From 1 October 2027 to 31 October 2027" }],
+      }],
+    });
+    const product = imported.targets.find((target) => target.type === "product");
+    expect(product?.dateFrom?.toISOString()).toBe("2027-10-01T00:00:00.000Z");
+    expect(product?.dateTo?.toISOString()).toBe("2027-10-31T00:00:00.000Z");
   });
 
   it("uses dates on a product target when the source has no batch code", () => {
