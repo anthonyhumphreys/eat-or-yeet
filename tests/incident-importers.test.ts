@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { emptyObservation } from "@/lib/domain/schemas";
+import { matchIncident } from "@/lib/matching/matcher";
+import { normaliseText } from "@/lib/matching/normalise";
 import { fdaAnnouncementsSource, parseFdaAnnouncementDetail, parseFdaAnnouncementRows } from "@/lib/incidents/fda-announcements";
 import { fdaSource, parseFdaRecord } from "@/lib/incidents/fda";
 import { fsaSource, parseFsaDetail } from "@/lib/incidents/fsa";
@@ -91,12 +94,52 @@ describe("FSA official alert imports", () => {
 
     expect(widgetA.map((target) => target.type)).toEqual(expect.arrayContaining(["product", "producer", "gtin", "batch"]));
     expect(widgetA.find((target) => target.type === "product")?.dateFrom?.toISOString()).toBe("2027-08-30T00:00:00.000Z");
+    expect(widgetA.find((target) => target.type === "product")?.dateTo?.toISOString()).toBe("2027-08-30T00:00:00.000Z");
     expect(widgetA.find((target) => target.type === "batch")?.value).toBe("LOT-A-123");
     expect(widgetB.map((target) => target.type)).toEqual(expect.arrayContaining(["product", "producer", "gtin"]));
     expect(widgetB.some((target) => target.type === "batch")).toBe(false);
     expect(widgetA[0].groupId).not.toBe(widgetB[0].groupId);
     expect(incident.endsAt).toBeNull();
     expect(incident.status).toBe("active");
+  });
+
+  it.each(["Lightly Salted", "Salt & Vinegar"])("matches Penguin Bites %s through the inclusive FSA cutoff", (flavour) => {
+    const name = `Penguin Bites ${flavour} Flavour Baked Snack Crackers`;
+    const imported = parseFsaDetail({
+      ...fsaDetail("FSA-AA-56-2026"),
+      productDetails: [{
+        productName: name,
+        batchDescription: [{ bestBeforeDescription: "All best before dates up to and including 15 May 2027" }],
+      }],
+    });
+    const product = imported.targets.find((target) => target.type === "product")!;
+    expect(product.dateFrom ?? null).toBeNull();
+    expect(product.dateTo?.toISOString()).toBe("2027-05-15T00:00:00.000Z");
+    const match = (bestBefore: string | null) => matchIncident({
+      ...emptyObservation(),
+      productName: name,
+      dates: { useBy: null, bestBefore, productionDate: null },
+    }, {
+      ...imported,
+      id: imported.sourceId,
+      targets: [{
+        ...product,
+        id: "product",
+        incidentId: imported.sourceId,
+        valueNormalized: normaliseText(product.value),
+        matchType: "exact",
+        groupId: product.groupId ?? null,
+        dateFrom: product.dateFrom ?? null,
+        dateTo: product.dateTo ?? null,
+        notes: product.notes ?? null,
+        weight: product.weight ?? 38,
+        confidence: product.confidence ?? 1,
+      }],
+    });
+    expect(match(null)).not.toBeNull();
+    expect(match("2027-05-14")).not.toBeNull();
+    expect(match("2027-05-15")).not.toBeNull();
+    expect(match("2027-05-16")).toBeNull();
   });
 
   it("uses dates on a product target when the source has no batch code", () => {
