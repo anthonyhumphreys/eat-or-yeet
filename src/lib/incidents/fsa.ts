@@ -61,6 +61,13 @@ function exactBatchCode(value: string | null): string | null {
   return code;
 }
 
+function fsaDateBounds(note: string): Pick<NormalisedTarget, "dateFrom" | "dateTo"> | null {
+  const inclusiveCutoff = /^all\s+best[-\s]+before\s+dates\s+up\s+to\s+and\s+including\s+(\d{1,2}\s+[a-z]+\s+\d{4})\.?$/i.exec(note);
+  const bounds = parseDateBounds(inclusiveCutoff?.[1] ?? note, true);
+  if (inclusiveCutoff && bounds) return { dateFrom: null, dateTo: bounds.dateTo };
+  return bounds;
+}
+
 function detailToIncident(data: Record<string, unknown>): NormalisedIncident | null {
   const notation = stringValue(data.notation);
   const title = stringValue(data.title);
@@ -98,7 +105,7 @@ function detailToIncident(data: Record<string, unknown>): NormalisedIncident | n
       const dateNote = batch
         ? stringValue(batch.useByDescription) ?? stringValue(batch.bestBeforeDescription)
         : null;
-      const dateBounds = dateNote ? parseDateBounds(dateNote, true) : null;
+      const dateBounds = dateNote ? fsaDateBounds(dateNote) : null;
       const affectedDateNote = dateNote ? `Affected date information: ${dateNote}` : null;
 
       if (producer) targets.push({ type: "producer", value: producer, groupId, weight: 45, confidence: 0.95 });
