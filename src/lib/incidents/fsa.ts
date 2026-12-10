@@ -63,6 +63,13 @@ function exactBatchCode(value: string | null): string | null {
 
 function fsaDateBounds(note: string): Pick<NormalisedTarget, "dateFrom" | "dateTo"> | null {
   const inclusiveCutoff = /^(?:all\s+(?:best[-\s]+before\s+)?dates\s+)?up\s+to\s+and\s+including\s+((?:\d{1,2}\s+)?[a-z]+\s+\d{4})\.?$/i.exec(note);
+  // The FSA feed can omit spaces around dates in this explicit two-sided range.
+  const explicitRange = /^all\s+dates\s+between\s*(\d{1,2}\s+[a-z]+\s+\d{4})\s*and\s+up\s+to\s+and\s+including\s*(\d{1,2}\s+[a-z]+\s+\d{4})\.?$/i.exec(note);
+  if (explicitRange) {
+    const start = parseDateBounds(explicitRange[1], true)?.dateFrom;
+    const end = parseDateBounds(explicitRange[2], true)?.dateTo;
+    return start && end && start <= end ? { dateFrom: start, dateTo: end } : null;
+  }
   const bounds = parseDateBounds(inclusiveCutoff?.[1] ?? note, true);
   if (inclusiveCutoff && bounds) return { dateFrom: null, dateTo: bounds.dateTo };
   return bounds;
