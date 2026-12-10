@@ -159,6 +159,59 @@ describe("FSA official alert imports", () => {
     expect(product?.dateTo?.toISOString()).toBe("2027-10-31T00:00:00.000Z");
   });
 
+  it("matches the exact COOK recall interval even when the FSA feed glues words to dates", () => {
+    const name = "Beef & Red Wine Bolognese Sauce";
+    const incident = parseFsaDetail({
+      ...fsaDetail("FSA-AA-59-2026"),
+      productDetails: [{
+        productName: name,
+        batchDescription: [{
+          batchCode: "All batch codes",
+          bestBeforeDescription: "All dates between09 April 2027and up to and including12 August 2027",
+        }],
+      }],
+    });
+    const product = incident.targets.find((target) => target.type === "product")!;
+    expect(product.dateFrom?.toISOString()).toBe("2027-04-09T00:00:00.000Z");
+    expect(product.dateTo?.toISOString()).toBe("2027-08-12T00:00:00.000Z");
+
+    const matchProduct = (bestBefore: string) => matchIncident({
+      ...emptyObservation(),
+      productName: name,
+      dates: { useBy: null, bestBefore, productionDate: null },
+    }, {
+      ...incident,
+      id: incident.sourceId,
+      targets: [{
+        ...product,
+        id: "product",
+        incidentId: incident.sourceId,
+        valueNormalized: normaliseText(product.value),
+        matchType: "exact",
+        groupId: product.groupId ?? null,
+        dateFrom: product.dateFrom ?? null,
+        dateTo: product.dateTo ?? null,
+        notes: product.notes ?? null,
+        weight: product.weight ?? 38,
+        confidence: product.confidence ?? 1,
+      }],
+    });
+    for (const day of ["2027-04-09", "2027-06-10", "2027-08-12"]) expect(matchProduct(day)).not.toBeNull();
+    for (const day of ["2027-04-08", "2027-08-13"]) expect(matchProduct(day)).toBeNull();
+  });
+
+  it.each(["31 April 2027", "19 August 2027"])("keeps a malformed FSA range as a note (%s)", (start) => {
+    const description = `All dates between${start}and up to and including12 August 2027`;
+    const incident = parseFsaDetail({
+      ...fsaDetail("FSA-PRIN-03-2026"),
+      productDetails: [{ productName: "Unclear range", batchDescription: [{ bestBeforeDescription: description }] }],
+    });
+    const product = incident.targets.find((target) => target.type === "product")!;
+    expect(product.dateFrom ?? null).toBeNull();
+    expect(product.dateTo ?? null).toBeNull();
+    expect(product.notes).toContain(description);
+  });
+
   it("uses dates on a product target when the source has no batch code", () => {
     const incident = parseFsaDetail({
       ...fsaDetail("FSA-PRIN-02-2026", "Withdrawn"),
