@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 import { useLocation } from "@/components/location-provider";
@@ -20,6 +21,8 @@ export function RegionPrompt() {
   const { region, suggestedRegion, needsRegionChoice, setRegion } = useLocation();
   const [picked, setPicked] = useState<WarningRegion | null>(null);
   const selected = picked ?? suggestedRegion ?? region;
+  const path = usePathname();
+  if (path === "/explore" || path.startsWith("/explore/")) return null;
 
   return (
     <Dialog open={needsRegionChoice} onOpenChange={(open) => { if (!open) setRegion(selected); }}>

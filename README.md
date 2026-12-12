@@ -4,6 +4,12 @@ Sponsored by [Firecrawl](https://www.firecrawl.dev/). Thank you for supporting E
 
 A mobile-first packaged-food recall checker. Scan a barcode or enter label details, then compare them with official UK and US warnings. The app uses deterministic matching, with no AI or photo uploads. See [ADR 0001](docs/adr/0001-remove-ai.md).
 
+## Explore food notices
+
+Open `/explore` to replay notices by month and publishing country, trace products and establishments, or compare editions of a single notice. Try `/explore/cases/cucumbers?step=5` to follow an addition to the Canadian warning. Each investigation links to primary documents. The [archive commands](docs/cloudflare-deployment.md#explore-archive) populate local or hosted environments.
+
+Explore has its own coverage and source health page. International data and historical editions stay outside UK and US pack checks. Importing, searching, replay and comparison use deterministic code.
+
 ## Result language
 
 - **YEET**: a confirmed or probable warning match. Follow the linked official advice.

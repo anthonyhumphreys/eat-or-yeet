@@ -13,11 +13,11 @@ async function rpc(operation: string, args: unknown, token = secret, path = "/rp
   return mf.dispatchFetch(`https://backend.test${path}`, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ operation, args }) });
 }
 beforeAll(async () => {
-  const bundle = await build({ entryPoints: ["backend/worker.ts"], bundle: true, write: false, format: "esm", platform: "neutral", target: "es2022", external: ["node:*"], conditions: ["workerd", "worker", "browser"], tsconfig: "tsconfig.json" });
+  const bundle = await build({ entryPoints: ["backend/worker.ts"], bundle: true, write: false, format: "esm", platform: "neutral", mainFields: ["module", "main"], target: "es2022", external: ["node:*"], conditions: ["workerd", "worker", "browser"], tsconfig: "tsconfig.json" });
   workerScript = bundle.outputFiles[0].text;
   mf = new Miniflare({ name: "backend-test", serviceBindings: { SELF: "backend-test" }, modules: true, script: bundle.outputFiles[0].text, compatibilityDate: "2026-07-01", compatibilityFlags: ["nodejs_compat"],
     d1Databases: { DB: "worker-test-db" }, r2Buckets: ["SNAPSHOTS"], queueProducers: { JOBS: "worker-test-jobs" }, queueConsumers: { "worker-test-jobs": { maxBatchSize: 1, maxBatchTimeout: 0 } },
-    bindings: { BACKEND_SECRET: secret, BACKEND_ADMIN_TOKEN: admin, FSIS_UPLOAD_TOKEN: "uploader-only", FDA_UPLOAD_TOKEN: "fda-uploader-only", ALLOW_DEMO_DATA: "true", BACKEND_RESTORE_ENABLED: "false", SCHEDULED_SOURCE_REFRESH: "false", PRODUCT_CATEGORY_LOOKUPS: "false", FSIS_FETCH_MODE: "snapshot", FDA_ANNOUNCEMENTS_FETCH_MODE: "snapshot" },
+    bindings: { BACKEND_SECRET: secret, BACKEND_ADMIN_TOKEN: admin, FSIS_UPLOAD_TOKEN: "uploader-only", FDA_UPLOAD_TOKEN: "fda-uploader-only", ALLOW_DEMO_DATA: "true", BACKEND_RESTORE_ENABLED: "false", SCHEDULED_SOURCE_REFRESH: "false", EXPLORE_REFRESH: "false", PRODUCT_CATEGORY_LOOKUPS: "false", FSIS_FETCH_MODE: "snapshot", FDA_ANNOUNCEMENTS_FETCH_MODE: "snapshot" },
   });
   const db = await mf.getD1Database("DB");
   for (const statement of migrationStatements()) if (statement.trim()) await db.prepare(statement).run();
@@ -183,5 +183,28 @@ describe("Cloudflare Worker with native D1 and R2", () => {
     });
     expect((await mf.dispatchFetch(`https://backend.test/admin/fsis?runId=${encodeURIComponent(result.runId)}`, { headers: { Authorization: "Bearer uploader-only" } })).status).toBe(404);
     await vi.waitFor(async () => expect((await (await mf.getR2Bucket("SNAPSHOTS")).list()).objects).toEqual([]));
+  });
+
+  it("archives via the Worker service binding and keeps write operations admin-only", async () => {
+    expect((await rpc("explore.refresh", {})).status).toBe(403);
+    expect((await rpc("explore.commit", {})).status).toBe(403);
+    expect((await rpc("explore.backfill", {})).status).toBe(403);
+    const now = Date.now();
+    const record = {
+      title: "Fixture food notice", slug: "explore-worker-test", region: "UK", authority: "Food Standards Agency",
+      sourceKey: "fsa", sourceId: "FSA-AA-100-2026", status: "active", authorityUrl: "https://alerts.food.gov.uk/",
+      startsAt: now, publishedAt: now, retrievedAt: now, updatedAt: now, confidence: 1, severity: "high",
+      summary: "Fixture", consumerAdvice: "Fixture", targets: [], isDemo: false, originalSourceData: { private: "fixture" },
+    };
+    expect((await rpc("incidents.upsertBatch", { items: [record] }, admin, "/admin/rpc")).status).toBe(200);
+    expect((await rpc("explore.refresh", {}, admin, "/admin/rpc")).status).toBe(200);
+    const browse = await rpc("explore.browse", {});
+    expect(browse.status).toBe(200);
+    const data = await browse.json() as { result: { total: number; rows: { key: string }[] } };
+    expect(data.result.total).toBeGreaterThan(0);
+    const history = await rpc("explore.history", { key: data.result.rows[0].key });
+    expect(history.status).toBe(200);
+    expect(await history.text()).not.toContain("originalSourceData");
+    expect((await (await mf.getR2Bucket("SNAPSHOTS")).list({ prefix: "explore/" })).objects.length).toBeGreaterThan(0);
   });
 });

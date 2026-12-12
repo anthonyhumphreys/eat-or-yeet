@@ -436,15 +436,20 @@ export const beginRun = internalMutation({
     region: v.union(v.literal("UK"), v.literal("US")),
     scope: v.string(),
   },
-  handler: (ctx, args) => ctx.db.insert("ingestionRuns", {
-    ...args,
-    status: "running",
-    startedAt: Date.now(),
-    incidentsFound: 0,
-    created: 0,
-    updated: 0,
-    errors: [],
-  }),
+  handler: async (ctx, args) => {
+    // applyImportBatch only accepts the newest run. Close superseded ones
+    // here too, even if their next job never executes. This also marks
+    // unchanged incidents for re-observation before the next upsert.
+    const running = await ctx.db.query("ingestionRuns")
+      .withIndex("by_source_status_completedAt", q => q.eq("source", args.source).eq("status", "running")).collect();
+    const startedAt = Date.now();
+    for (const run of running) {
+      await ctx.db.patch(run._id, { status: "failed", completedAt: startedAt, errors: ["Superseded by a newer source refresh"] });
+    }
+    return ctx.db.insert("ingestionRuns", {
+      ...args, status: "running", startedAt, incidentsFound: 0, created: 0, updated: 0, errors: [],
+    });
+  },
 });
 
 function verifiedUnchanged(state: Doc<"incidentImportState"> | null, match: Doc<"incidentMatchData"> | null, item: ImportItem, fingerprint: string, now: number): boolean {
@@ -462,6 +467,12 @@ export const upsertBatch = internalMutation({
     await ctx.db.preloadIndex("incidentImportState", "by_authority_sourceId", items.map(({ authority, sourceId }) => ({ authority, sourceId })));
     const states = await Promise.all(items.map(item => ctx.db.query("incidentImportState").withIndex("by_authority_sourceId", q => q.eq("authority", item.authority).eq("sourceId", item.sourceId)).unique()));
     await ctx.db.preloadIds(states.flatMap(state => state ? [state.matchDataId] : []));
+    // Re-observe an unchanged item only if its last import never completed.
+    // The retry index holds identifiers, so the usual path skips archive reads.
+    const ids = states.flatMap((state, index) => state && items[index].sourceRunId ? [state.incidentId] : []);
+    const retry = new Set(ids.length ? (await ctx.db.sql.prepare(
+      "SELECT incident FROM explore_retry WHERE incident IN (SELECT value FROM json_each(?))",
+    ).bind(JSON.stringify(ids)).all<{ incident: string }>()).results.map(row => row.incident) : []);
     const fingerprints = await Promise.all(items.map(incidentFingerprint));
     const needsArchive: ImportItem[] = [];
     for (const [index, item] of items.entries()) {
@@ -483,6 +494,9 @@ export const upsertBatch = internalMutation({
       const savedMatch = state ? await ctx.db.get("incidentMatchData", state.matchDataId) : null;
       const now = Date.now();
       if (verifiedUnchanged(state, savedMatch, item, fingerprint, now)) {
+        if (state && item.sourceRunId && retry.has(state.incidentId)) {
+          await ctx.db.patch(state.incidentId, { sourceRunId: item.sourceRunId, retrievedAt: item.retrievedAt });
+        }
         unchanged += 1;
         continue;
       }
@@ -494,8 +508,12 @@ export const upsertBatch = internalMutation({
       let incidentId;
       if (existing) {
         incidentId = existing._id;
-        if (sameIncidentContent(existing, item)) unchanged += 1;
-        else {
+        if (sameIncidentContent(existing, item)) {
+          if (item.sourceRunId && retry.has(existing._id)) {
+            await ctx.db.patch(existing._id, { sourceRunId: item.sourceRunId, retrievedAt: item.retrievedAt });
+          }
+          unchanged += 1;
+        } else {
           await ctx.db.patch(existing._id, item);
           updated += 1;
         }
@@ -547,8 +565,9 @@ export const finishRun = internalMutation({
     updated: v.number(),
     errors: v.array(v.string()),
   },
-  handler: (ctx, args) => {
+  handler: async (ctx, args) => {
     const { runId, ...run } = args;
+    if ((await ctx.db.get("ingestionRuns", runId))?.status !== "running") return;
     return ctx.db.patch(runId, { ...run, completedAt: Date.now(), errors: args.errors.slice(0, 50) });
   },
 });
@@ -679,6 +698,23 @@ async function ingestSource(ctx: ActionCtx, source: IncidentSource): Promise<Imp
 export const getImportWork = internalQuery({
   args: { runId: v.id("ingestionRuns") },
   handler: (ctx, { runId }) => ctx.db.get("ingestionRuns", runId),
+});
+
+// A terminal queue failure (including an expired last lease) can happen
+// before applyImportBatch gets control. Only fail the still-awaited batch.
+export const reconcileFailedImports = internalMutation({
+  args: {},
+  handler: async ({ db }) => {
+    const { results } = await db.sql.prepare(
+      `SELECT DISTINCT r.id FROM job_outbox j JOIN records r ON r.id=json_extract(j.args,'$.runId')
+       WHERE j.status='failed' AND j.operation=? AND r.table_name='ingestionRuns'
+         AND json_extract(r.payload,'$.status')='running'
+         AND json_extract(r.payload,'$.pipeline.nextBatch')=json_extract(j.args,'$.index') LIMIT 20`,
+    ).bind(internal.incidents.processImportBatch.name).all<{ id: Id<"ingestionRuns"> }>();
+    for (const { id } of results) {
+      await db.patch(id, { status: "failed", completedAt: Date.now(), errors: ["Import batch exhausted retries"] });
+    }
+  },
 });
 
 export const getImportResult = internalQuery({

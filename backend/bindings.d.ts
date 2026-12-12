@@ -5,6 +5,7 @@ export interface CloudflareBindings {
 	DB: D1Database;
 	JOBS: Queue;
 	SCHEDULED_SOURCE_REFRESH: "false" | "true";
+	EXPLORE_REFRESH: "false" | "true";
 	PRODUCT_CATEGORY_LOOKUPS: "false" | "true";
 	FSIS_FETCH_MODE: "snapshot";
 	ALLOW_DEMO_DATA: "false" | "true";
