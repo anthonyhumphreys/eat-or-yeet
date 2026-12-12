@@ -65,6 +65,26 @@ describe("OPSS toy notices", () => {
     expect(recallReason(name, { kind: "other", label: "Injury risk" })).toBe("Safety report for an injury risk");
   });
 
+  it("shows an explicit end-user recall even when OPSS calls the notice a safety report", () => {
+    const report = opss.listingReport;
+    const incident = parseOpssNotice({ ...report, details: { ...report.details, metadata: {
+      ...report.details.metadata, product_measure_type: ["recall-of-product-from-end-users"],
+    } } });
+    expect(incident.status).toBe("active");
+    expect(incident.originalSourceData).toMatchObject({ title: report.title });
+    expect(recallName(incident).notice).toBeUndefined();
+    expect(recallReason(recallName(incident), { kind: "other", label: "Injury risk" })).toBe("Recalled for an injury risk");
+  });
+
+  it("keeps a modification programme as a report when only the finder tag says recall", () => {
+    const report = opss.listingReport;
+    const incident = parseOpssNotice({ ...report, details: { ...report.details, metadata: {
+      ...report.details.metadata, product_alert_type: "product-recall", product_measure_type: ["modification-programme"],
+    } } });
+    expect(incident.status).toBe("reported");
+    expect(recallName(incident).notice).toBe("report");
+  });
+
   it("splits tables with a column per product and numbered products", () => {
     const columns = parseOpssNotice(opss.columnReport);
     expect(byType(columns, "product").map((target) => target.value)).toEqual(["Wooden Tractors", "Wooden Balers"]);
@@ -264,6 +284,7 @@ describe("toy recalls in the backend", () => {
     expect(recall).toMatchObject({ superCategories: ["Toys"], hazard: { label: "Mould or bacteria" } });
     // Model codes and barcodes are searchable, so a code from the box finds its notice.
     expect((await backend.query(api.browse.list, { region: "UK", filters: { q: "TOY13530" } })).total).toBe(1);
+    expect((await backend.query(api.browse.list, { region: "UK", filters: { q: "5063435135308 33244" } })).rows).toEqual([recall]);
     expect((await backend.query(api.browse.list, { region: "UK", filters: { q: "", store: "Amazon" } })).total).toBe(1);
 
     const us = await backend.query(api.browse.list, { region: "US", filters: { q: "", type: "Toys" } });

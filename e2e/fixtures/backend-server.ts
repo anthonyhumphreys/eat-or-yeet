@@ -1,6 +1,10 @@
 import { createServer } from "node:http";
+import { internal } from "../../backend/api";
 import { BackendError } from "../../backend/values";
+import { parseOpssNotice } from "../../src/lib/incidents/opss";
+import { serialiseSourceIncident } from "../../src/lib/incidents/serialise";
 import { createBackend } from "../../tests/backend-harness";
+import opss from "../../tests/fixtures/opss-toy-notices.json";
 
 const backend = createBackend();
 await backend.run(async (ctx) => {
@@ -26,6 +30,12 @@ await backend.run(async (ctx) => {
         superCategories: medical ? ["Medical"] : ["Food"], stores: ["Waitrose"] });
     }
   }
+});
+
+await backend.mutation(internal.incidents.upsertBatch, {
+  items: [opss.recall, opss.listingReport].map(notice => ({
+    ...serialiseSourceIncident(parseOpssNotice(notice)), sourceKey: "opss-toys",
+  })),
 });
 
 createServer(async (request, response) => {

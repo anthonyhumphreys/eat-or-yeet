@@ -48,7 +48,6 @@ export default async function IncidentPage({ params, searchParams }: { params: P
   const checkable = types.includes("Food");
   const toy = types.includes("Toys");
   const medicine = types.includes("Medical");
-  // OPSS safety reports and alerts record action against an unsafe product without a formal recall.
   const noticeLabel = name.notice === "report" ? "Safety report" : name.notice === "alert" ? "Safety alert" : null;
   const badge = noticeLabel ?? (medicine ? "Published recall report" : incident.status === "resolved" ? "Resolved recall" : "Active recall");
   const seeAll = toy ? { href: filterUrl("/incidents", incident.region, { q: "", type: "Toys" }), label: `See all ${incident.region} toy recalls` } : { href: listUrl, label: `See all ${incident.region} recall reports` };
@@ -68,7 +67,7 @@ export default async function IncidentPage({ params, searchParams }: { params: P
               {name.company ? <p className="mt-2 font-semibold text-muted-foreground">Recalled by {name.company}</p> : null}
               {incident.summary ? <p className="mt-3 max-w-[65ch] leading-7 text-muted-foreground">{incident.summary}</p> : null}
               {medicine ? <p className="mt-3 max-w-[65ch] text-sm leading-6 text-muted-foreground">Current recall status is unverified. FDA does not update drug-enforcement status after publication. Check the latest official information or ask a pharmacist.</p> : null}
-              {noticeLabel ? <p className="mt-3 max-w-[65ch] text-sm leading-6 text-muted-foreground">This is an OPSS {noticeLabel.toLowerCase()}, not a formal recall. It records action taken against an unsafe product, such as removing an online listing. If you have one, follow the advice below.</p> : null}
+              {noticeLabel ? <p className="mt-3 max-w-[65ch] text-sm leading-6 text-muted-foreground">OPSS published this {noticeLabel.toLowerCase()} to explain the risk and any action taken. If you have one, follow the advice below.</p> : null}
             </div>
             <ShareButton url={`/incidents/${incident.slug}`} label={noticeLabel ? `Share this ${noticeLabel.toLowerCase()}` : "Share this recall"} title={`${noticeLabel ?? "Recall"}: ${name.product}`} text={`Heads up: ${name.product}${name.company ? ` from ${name.company}` : ""} ${noticeLabel ? `has an official ${noticeLabel.toLowerCase()}` : "has been recalled"} (${hazard.label}).`} className="self-start" />
           </header>

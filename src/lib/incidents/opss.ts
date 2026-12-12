@@ -74,17 +74,20 @@ function asList(value: string | string[] | undefined): string[] {
   return value === undefined ? [] : Array.isArray(value) ? value : [value];
 }
 
-/** "Product Recall" notices are recalls; reports and alerts describe action taken without a recall. */
-export function opssNoticeKind(alertType: string | undefined, title: string): OpssNoticeKind {
-  const value = alertType ?? (/^product recall\b/i.test(title) ? "product-recall" : /^product safety alert\b/i.test(title) ? "product-safety-alert" : "product-safety-report");
-  if (value === "product-recall") return "recall";
-  if (value === "product-safety-alert") return "alert";
+/** Some reports record an end-user recall, and the finder tag can disagree with the published heading. */
+export function opssNoticeKind(alertType: string | undefined, title: string, measures?: string | string[]): OpssNoticeKind {
+  if (asList(measures).includes("recall-of-product-from-end-users")) return "recall";
+  if (/^product recall\b/i.test(title)) return "recall";
+  if (/^product safety alert\b/i.test(title)) return "alert";
+  if (/^product safety report\b/i.test(title)) return "report";
+  if (alertType === "product-recall") return "recall";
+  if (alertType === "product-safety-alert") return "alert";
   return "report";
 }
 
 /** Recalls and alerts always; safety reports only when the product may have reached people. */
 export function includeOpssNotice(row: Pick<SearchRow, "product_alert_type" | "product_measure_type" | "title">): boolean {
-  if (opssNoticeKind(row.product_alert_type, row.title) !== "report") return true;
+  if (opssNoticeKind(row.product_alert_type, row.title, row.product_measure_type) !== "report") return true;
   const measures = asList(row.product_measure_type);
   return measures.length === 0 || measures.some((measure) => !preMarketMeasures.has(measure));
 }
@@ -297,7 +300,7 @@ export function parseOpssNotice(raw: unknown): NormalisedIncident {
   const all = sections(body);
   const summaryHtml = section(all, "summary");
   const productName = summaryLine(summaryHtml, "Product") ?? titleProduct(content.title);
-  const kind = opssNoticeKind(metadata.product_alert_type, content.title);
+  const kind = opssNoticeKind(metadata.product_alert_type, content.title, metadata.product_measure_type);
   const reference = opssReference(content.title);
 
   const hazardParagraphs = paragraphs(section(all, "hazard"));
@@ -322,11 +325,12 @@ export function parseOpssNotice(raw: unknown): NormalisedIncident {
 
   const publishedAt = date(content.first_published_at, "first published date");
   const updatedAt = content.public_updated_at ? date(content.public_updated_at, "updated date") : publishedAt;
-  const slugPrefix = kind === "recall" ? "product-recall" : kind === "alert" ? "product-safety-alert" : "product-safety-report";
+  // The compact list and share text use the title prefix. Keep the original heading in originalSourceData.
+  const prefix = kind === "recall" ? "Product Recall" : kind === "alert" ? "Product Safety Alert" : "Product Safety Report";
 
   return {
-    title: decodeHtmlEntities(content.title.trim()),
-    slug: slugify(`${slugPrefix} ${slugify(productName).slice(0, 60)} ${reference ?? content.content_id.slice(0, 8)}`),
+    title: `${prefix}: ${decodeHtmlEntities(content.title.replace(/^product (?:recall|safety report|safety alert)\s*:\s*/i, ""))}`,
+    slug: slugify(`${prefix} ${slugify(productName).slice(0, 60)} ${reference ?? content.content_id.slice(0, 8)}`),
     region: "UK",
     // GOV.UK sends an empty withdrawn_notice on live pages; only a dated or explained one is a withdrawal.
     status: content.withdrawn_notice?.withdrawn_at || content.withdrawn_notice?.explanation ? "resolved" : kind === "recall" ? "active" : "reported",

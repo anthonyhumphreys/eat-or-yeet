@@ -8,6 +8,26 @@ test.beforeEach(async ({ context, baseURL, page }) => {
   await context.addCookies([{ name: "eat-or-yeet-region", value: "UK", url: baseURL! }]);
 });
 
+test("switching to toys hides the food alert and finds a toy by its barcode and batch", async ({ page }) => {
+  await page.goto("/incidents?region=UK");
+  const alert = page.getByText(/Top alert ·/);
+  await expect(alert).toBeVisible();
+  const kinds = page.getByRole("group", { name: "Filter by kind of product" });
+  await kinds.getByRole("link", { name: /^Toys / }).click();
+  await expect(alert).toHaveCount(0);
+  await expect(rows(page)).toHaveCount(2);
+  await expect(rows(page).filter({ hasText: "Safety report" })).toHaveCount(1);
+  await kinds.getByRole("link", { name: /^Food / }).click();
+  await expect(alert).toBeVisible();
+  await kinds.getByRole("link", { name: /^Toys / }).click();
+  await page.getByRole("searchbox").fill("5063435135308 33244");
+  await expect(rows(page)).toHaveCount(1);
+  await rows(page).filter({ hasText: "Hoot Christmas" }).click();
+  await expect(page.getByText("TOY13530/OB", { exact: true })).toBeVisible();
+  await expect(page.getByText("33244", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Check your pack", exact: true })).toHaveCount(0);
+});
+
 test("restores filters, loaded rows and focus after detail navigation and reload", async ({ page }) => {
   await page.goto(listUrl);
   await expect(rows(page)).toHaveCount(120);

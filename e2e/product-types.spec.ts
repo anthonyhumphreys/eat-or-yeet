@@ -40,7 +40,7 @@ test("a medicine search with no matches offers pharmacist advice instead of the 
 });
 
 test("food recall pages preserve the recall region when checking a pack", async ({ page }) => {
-  await page.goto("/?region=UK");
+  await page.goto("/?region=UK&type=Food");
   await page.locator("#warnings li a").first().click();
   await expect(page.getByRole("link", { name: "Check your pack", exact: true })).toHaveAttribute("href", "/search?mode=details&region=UK");
 });
