@@ -5,7 +5,7 @@ import { WarningFeedSkeleton } from "@/components/incidents/warning-feed-skeleto
 import { parseRegion } from "@/lib/location";
 import { getPreferredRegion } from "@/lib/location-server";
 
-const sources = { UK: "the Food Standards Agency", US: "the FDA and USDA" } as const;
+const sources = { UK: "the Food Standards Agency, plus toy recalls from OPSS", US: "the FDA and USDA, plus toy recalls from the CPSC" } as const;
 
 export default async function Home({ searchParams }: { searchParams: Promise<WarningParams> }) {
   const [params, preference] = await Promise.all([searchParams, getPreferredRegion()]);

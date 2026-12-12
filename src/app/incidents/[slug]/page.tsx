@@ -9,11 +9,11 @@ import { IncidentTargets } from "@/components/incidents/incident-targets";
 import { RecallNews } from "@/components/news/recall-news";
 import { ShareButton } from "@/components/share-button";
 import { Button } from "@/components/ui/button";
-import { browseReturnUrl } from "@/lib/incidents/browse-navigation";
+import { browseReturnUrl, filterUrl } from "@/lib/incidents/browse-navigation";
 import { rowSuperCategories } from "@/lib/incidents/browse";
 import { classifyHazard } from "@/lib/incidents/hazard";
 import { recallName } from "@/lib/incidents/product-name";
-import { publicOfficialSource } from "@/lib/incidents/public-source";
+import { noticeReference, publicOfficialSource } from "@/lib/incidents/public-source";
 import { formatRecallDate, timeAgo } from "@/lib/incidents/recency";
 
 export const revalidate = 1800;
@@ -25,7 +25,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const incident = await getIncidentBySlug(slug);
   if (!incident) return { title: "Warning not found" };
-  return { title: `${recallName(incident).product} recall`, description: incident.summary.slice(0, 160), alternates: { canonical: `/incidents/${slug}` } };
+  const name = recallName(incident);
+  return { title: `${name.product} ${name.notice === "report" ? "safety report" : name.notice === "alert" ? "safety alert" : "recall"}`, description: incident.summary.slice(0, 160), alternates: { canonical: `/incidents/${slug}` } };
 }
 
 // One page per recall, however people arrive (the list, a check, or a link from a chat or an AI assistant):
@@ -43,8 +44,14 @@ export default async function IncidentPage({ params, searchParams }: { params: P
   // The FDA publishes recalling companies' own announcements as its recall notices.
   const companyAnnouncement = incident.authority === FDA && source.label === "Official source";
   // Pack checks only cover food recalls so far.
-  const checkable = rowSuperCategories(incident).includes("Food");
-  const reported = incident.status === "reported" || rowSuperCategories(incident).includes("Medical");
+  const types = rowSuperCategories(incident);
+  const checkable = types.includes("Food");
+  const toy = types.includes("Toys");
+  const medicine = types.includes("Medical");
+  // OPSS safety reports and alerts record action against an unsafe product without a formal recall.
+  const noticeLabel = name.notice === "report" ? "Safety report" : name.notice === "alert" ? "Safety alert" : null;
+  const badge = noticeLabel ?? (medicine ? "Published recall report" : incident.status === "resolved" ? "Resolved recall" : "Active recall");
+  const seeAll = toy ? { href: filterUrl("/incidents", incident.region, { q: "", type: "Toys" }), label: `See all ${incident.region} toy recalls` } : { href: listUrl, label: `See all ${incident.region} recall reports` };
 
   return (
     <article className="page-shell py-6 sm:py-10">
@@ -54,15 +61,16 @@ export default async function IncidentPage({ params, searchParams }: { params: P
           <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
             <div className="min-w-0">
               <p className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-yeet px-2.5 py-0.5 text-xs font-bold text-white dark:text-background"><TriangleAlert className="size-3.5" aria-hidden />{reported ? "Published recall report" : incident.status === "resolved" ? "Resolved recall" : "Active recall"} · {hazard.label}</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-yeet px-2.5 py-0.5 text-xs font-bold text-white dark:text-background"><TriangleAlert className="size-3.5" aria-hidden />{badge} · {hazard.label}</span>
                 <span className="text-muted-foreground">Updated <time dateTime={incident.updatedAt.toISOString()}>{formatRecallDate(incident.updatedAt)}</time> · {timeAgo(incident.updatedAt.valueOf())}</span>
               </p>
               <h1 className="mt-4 max-w-3xl text-[1.75rem] font-black leading-[1.12] tracking-[-0.03em] sm:text-4xl">{name.product}</h1>
               {name.company ? <p className="mt-2 font-semibold text-muted-foreground">Recalled by {name.company}</p> : null}
               {incident.summary ? <p className="mt-3 max-w-[65ch] leading-7 text-muted-foreground">{incident.summary}</p> : null}
-              {reported ? <p className="mt-3 max-w-[65ch] text-sm leading-6 text-muted-foreground">Current recall status is unverified. FDA does not update drug-enforcement status after publication. Check the latest official information or ask a pharmacist.</p> : null}
+              {medicine ? <p className="mt-3 max-w-[65ch] text-sm leading-6 text-muted-foreground">Current recall status is unverified. FDA does not update drug-enforcement status after publication. Check the latest official information or ask a pharmacist.</p> : null}
+              {noticeLabel ? <p className="mt-3 max-w-[65ch] text-sm leading-6 text-muted-foreground">This is an OPSS {noticeLabel.toLowerCase()}, not a formal recall. It records action taken against an unsafe product, such as removing an online listing. If you have one, follow the advice below.</p> : null}
             </div>
-            <ShareButton url={`/incidents/${incident.slug}`} label="Share this recall" title={`Recall: ${name.product}`} text={`Heads up: ${name.product}${name.company ? ` from ${name.company}` : ""} has been recalled (${hazard.label}).`} className="self-start" />
+            <ShareButton url={`/incidents/${incident.slug}`} label={noticeLabel ? `Share this ${noticeLabel.toLowerCase()}` : "Share this recall"} title={`${noticeLabel ?? "Recall"}: ${name.product}`} text={`Heads up: ${name.product}${name.company ? ` from ${name.company}` : ""} ${noticeLabel ? `has an official ${noticeLabel.toLowerCase()}` : "has been recalled"} (${hazard.label}).`} className="self-start" />
           </header>
 
           <section aria-labelledby="advice-heading" className="mt-7 rounded-xl bg-yeet-soft p-5 sm:p-6">
@@ -77,7 +85,12 @@ export default async function IncidentPage({ params, searchParams }: { params: P
                 </div>
                 <Button asChild variant="solid" className="h-11 shrink-0 rounded-full px-5 font-bold"><Link href={`/search?mode=details&region=${incident.region}`}>Check your pack<ArrowRight aria-hidden /></Link></Button>
               </div>
-) : null}
+            ) : toy ? (
+              <div className="mt-5 border-t border-yeet/20 pt-4">
+                <h3 className="font-bold">Have one at home?</h3>
+                <p className="text-sm leading-6">Compare the brand, model, batch or barcode on yours with <a href="#products-heading" className="font-semibold underline underline-offset-4">the products listed below</a>. Toys can’t be checked by scanning yet.</p>
+              </div>
+            ) : null}
           </section>
 
           <div className="mt-10 space-y-10">
@@ -96,7 +109,7 @@ export default async function IncidentPage({ params, searchParams }: { params: P
             <Suspense fallback={<p role="status" className="text-sm leading-6 text-muted-foreground">Loading related news…</p>}>
               <RecallNews incident={incident} />
             </Suspense>
-            <Link href={listUrl} className="inline-flex min-h-11 items-center gap-2 rounded-full border px-5 text-sm font-bold hover:border-muted-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">See all {incident.region} recall reports<ArrowRight className="size-4" aria-hidden /></Link>
+            <Link href={seeAll.href} className="inline-flex min-h-11 items-center gap-2 rounded-full border px-5 text-sm font-bold hover:border-muted-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">{seeAll.label}<ArrowRight className="size-4" aria-hidden /></Link>
           </div>
         </div>
 
@@ -108,7 +121,7 @@ export default async function IncidentPage({ params, searchParams }: { params: P
               <dt className="text-muted-foreground">Authority</dt><dd className="font-semibold">{incident.authority}</dd>
               <dt className="text-muted-foreground">Published</dt><dd className="font-semibold tabular-nums">{formatRecallDate(incident.publishedAt)}</dd>
               <dt className="text-muted-foreground">Updated</dt><dd className="font-semibold tabular-nums">{formatRecallDate(incident.updatedAt)}, {timeFormat.format(incident.updatedAt)}</dd>
-              <dt className="text-muted-foreground">Reference</dt><dd className="font-mono text-xs leading-5">{incident.sourceId}</dd>
+              <dt className="text-muted-foreground">Reference</dt><dd className="font-mono text-xs leading-5">{noticeReference(incident)}</dd>
             </dl>
             <Button asChild variant="solid" className="mt-5 h-11 w-full rounded-full font-bold"><a href={source.url} target="_blank" rel="noreferrer">{source.label === "Official source" ? "Read the official notice" : source.label}<ExternalLink aria-hidden /><span className="sr-only">, opens in a new tab</span></a></Button>
             {source.note ? <p className="mt-3 text-xs leading-5 text-muted-foreground">{source.note}</p> : null}

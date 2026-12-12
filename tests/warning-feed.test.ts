@@ -110,6 +110,8 @@ describe("warnings landing feed", () => {
   });
 
   it("leads with this month's newest food-poisoning recall as the top alert", async () => {
+    const toys = await render({ type: "Toys" });
+    expect(toys.slice(0, toys.indexOf('id="warnings"'))).not.toContain("Top alert");
     const html = await render();
     const top = html.slice(0, html.indexOf('id="warnings"'));
     expect(top).toContain("Top alert · Listeria");

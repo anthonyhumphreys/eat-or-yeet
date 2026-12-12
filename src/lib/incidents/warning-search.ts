@@ -12,7 +12,8 @@ export function warningSearchText(row: {
   hazardText?: string | null;
   targets?: readonly { type: string; value: string }[];
 }): string {
-  const products = row.targets?.filter((target) => target.type === "product" || target.type === "brand").map((target) => target.value) ?? [];
+  // Model codes come only from product-safety notices, so food search text is unchanged.
+  const products = row.targets?.filter((target) => target.type === "product" || target.type === "brand" || target.type === "model").map((target) => target.value) ?? [];
   return normaliseText([row.title, ...row.stores, row.hazard.label, ...row.categories, row.searchText ?? "", row.hazardText ?? "", ...products].join(" "));
 }
 

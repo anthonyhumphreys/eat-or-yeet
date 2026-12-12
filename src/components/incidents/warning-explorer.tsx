@@ -35,7 +35,16 @@ const STEP = BROWSE_PAGE_SIZE;
 const HOME_LIMIT = 10;
 // "Medical" stays the stored value and URL; people see "Pharmaceutical".
 const superCategoryLabels: Partial<Record<SuperCategory, string>> = { Medical: "Pharmaceutical" };
-const sourceNames: Record<WarningRegion, string> = { UK: "Food Standards Agency", US: "FDA and USDA FSIS" };
+const foodSources: Record<WarningRegion, string> = { UK: "Food Standards Agency", US: "FDA and USDA FSIS" };
+const toySources: Record<WarningRegion, string> = { UK: "Office for Product Safety and Standards", US: "Consumer Product Safety Commission" };
+const allSources: Record<WarningRegion, string> = { UK: "FSA and OPSS", US: "FDA, USDA FSIS and CPSC" };
+
+function sourceName(region: WarningRegion, type?: SuperCategory) {
+  if (type === "Toys") return toySources[region];
+  if (type === "Medical") return "FDA";
+  if (type === "Food") return foodSources[region];
+  return allSources[region];
+}
 const officialUrls: Record<WarningRegion, string> = {
   UK: "https://alerts.food.gov.uk/",
   US: "https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts",
@@ -76,6 +85,7 @@ const WarningRow = memo(function WarningRow({ row, query, returnTo }: { row: Exp
             <span className={`rounded-full px-2 font-semibold ${tagTone[row.hazard.kind]}`}><span className="sr-only">Hazard: </span>{row.hazard.label}</span>
             <span>{row.categories.join(", ")}</span>
             {row.superCategories.includes("Medical") ? <span>Published report · current status unverified</span> : null}
+            {name.notice ? <span>{name.notice === "report" ? "Safety report" : "Safety alert"} · not a recall</span> : null}
             {row.stores.length ? <span>Sold at <Highlight text={row.stores.join(", ")} query={query} /></span> : null}
           </span>
           <span className="mt-1.5 block text-xs leading-5 text-muted-foreground sm:hidden">
@@ -355,7 +365,7 @@ export function WarningExplorer({ rows, region, path, initial, initialPage = 1, 
             <h2 className="text-lg font-bold tracking-tight">
               {rows ? <><RecallCount value={total} pending={indexed.loading} /> {total === 1 ? "recall" : "recalls"}{filtered ? " found" : ` in the ${region}`}</> : `${region} recalls`}
             </h2>
-            <p className="text-xs text-muted-foreground">Newest first · {sourceNames[region]}</p>
+            <p className="text-xs text-muted-foreground">Newest first · {sourceName(region, type)}</p>
           </div>
           <div className="flex items-center gap-3">
             {filtered ? (
@@ -394,7 +404,7 @@ export function WarningExplorer({ rows, region, path, initial, initialPage = 1, 
                 ))}
               </div>
             ) : null}
-            <p className="mt-4 max-w-[60ch] text-sm leading-6 text-muted-foreground">No match here does not mean a product is safe.{type === "Medical" ? " For a medicine, check the latest official information or ask a pharmacist." : !type || type === "Food" || type === "Baby" ? <> Have a food pack? <Link href="/search" className="font-semibold text-link underline underline-offset-4">Check its codes and dates</Link>.</> : null}</p>
+            <p className="mt-4 max-w-[60ch] text-sm leading-6 text-muted-foreground">No match here does not mean a product is safe.{type === "Medical" ? " For a medicine, check the latest official information or ask a pharmacist." : type === "Toys" ? " For a toy, check the maker’s website or ask the shop you bought it from." : !type || type === "Food" || type === "Baby" ? <> Have a food pack? <Link href="/search" className="font-semibold text-link underline underline-offset-4">Check its codes and dates</Link>.</> : null}</p>
           </div>
         </div>
       )}

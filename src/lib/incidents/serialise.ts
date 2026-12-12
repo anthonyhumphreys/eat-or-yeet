@@ -3,7 +3,7 @@ import { normaliseCode, normaliseGtin, normaliseText } from "../matching/normali
 
 function targetValue(target: NormalisedTarget): string {
   if (target.type === "gtin") return normaliseGtin(target.value);
-  if (["batch", "lot", "establishment", "approval", "eggProducerCode"].includes(target.type)) return normaliseCode(target.value);
+  if (["batch", "lot", "establishment", "approval", "eggProducerCode", "model"].includes(target.type)) return normaliseCode(target.value);
   return normaliseText(target.value);
 }
 

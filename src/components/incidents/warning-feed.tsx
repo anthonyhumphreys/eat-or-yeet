@@ -53,8 +53,10 @@ export async function WarningFeed({ params, region, path }: { params: WarningPar
       searchText: warningSearchText({ ...row, hazard: row.browseHazard ?? classifyHazard(row), hazardText: row.hazard }),
     }))
     : null);
-  // Drug enforcement reports cannot establish a current alert.
-  const top = indexed ? indexed.top : (rows ? pickTopAlert(rows.filter((row) => row.superCategories.includes("Food"))) : undefined);
+  // Drug enforcement reports cannot establish a current alert. The top alert is a food recall, so it
+  // only leads views that include food: a salmonella alert above the toy list would be noise.
+  const foodView = !params.type || params.type === "Food" || params.type === "Baby";
+  const top = !foodView ? null : indexed ? indexed.top : (rows ? pickTopAlert(rows.filter((row) => row.superCategories.includes("Food"))) : undefined);
   const browseParams = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) if (typeof value === "string") browseParams.set(key, value);
   browseParams.set("region", region);
