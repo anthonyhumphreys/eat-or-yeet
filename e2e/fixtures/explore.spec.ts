@@ -41,6 +41,34 @@ test("replay, deep links, publication months and downloadable evidence", async (
   expect(await evidence.text()).toContain("2024-12-04");
 });
 
+test("the timeline, compact archive and list-only links share the selected month", async ({ page }) => {
+  await page.goto("/explore");
+  await page.getByRole("button", { name: "Previous", exact: true }).click();
+  await expect(page).toHaveURL(/month=2026-05/);
+  await expect(page.getByRole("heading", { name: "1 notice · 1 country" })).toBeVisible();
+  const archive = page.locator("#notices");
+  await expect(archive).toContainText("Fixture sausage");
+  await expect(archive).not.toContainText("Fixture oat biscuits");
+  await expect(archive.getByRole("link", { name: "Browse the archive" })).toHaveAttribute(
+    "href",
+    /from=2026-05-01.*to=2026-05-31/,
+  );
+  await page.getByRole("link", { name: "List only", exact: true }).click();
+  await expect(page.getByRole("link", { name: "Fixture sausage" })).toBeVisible();
+  await expect(page.getByText("Fixture oat biscuits")).toHaveCount(0);
+  await page.goto("/explore?month=2026-05");
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "2 notices · 2 countries" })).toBeVisible();
+  await expect(archive).toContainText("Fixture oat biscuits");
+});
+
+test("a valid empty date range does not substitute a historical case", async ({ page }) => {
+  await page.goto("/explore?from=1900-01-01&to=1900-01-02");
+  await expect(page.getByText(/No mapped results/)).toBeVisible();
+  await expect(page.locator(".ex-figure")).toHaveCount(0);
+  await expect(page.locator("#notices")).toContainText("0 notices");
+});
+
 test("find an exact field, compare two versions and inspect the source", async ({ page, request }) => {
   await page.goto("/explore/products");
   await page.getByRole("searchbox").fill("X17");

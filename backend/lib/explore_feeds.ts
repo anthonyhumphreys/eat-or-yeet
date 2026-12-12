@@ -98,7 +98,9 @@ function france(text: string, bulk = false): Item[] {
     add("Distribution", row.distributeurs);
     add("Sales area", row.zone_geographique_de_vente);
     add("Category", row.sous_categorie_produit);
-    for (const [index, identifier] of (row.identification_produits ?? []).slice(0, 40).entries()) {
+    const identifiers = row.identification_produits ?? [];
+    // Keep the same subset if a long listing is reordered across refreshes.
+    for (const [index, identifier] of identifiers.slice().sort().slice(0, 40).entries()) {
       const [gtin, lot, kind, start, end] = identifier.split("$").map((v) => v.trim());
       const group = String(index + 1);
       const period = [kind, start, end].filter(Boolean).join(" ").slice(0, 80) || undefined;

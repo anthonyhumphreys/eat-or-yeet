@@ -188,7 +188,7 @@ export function NoticeRows({
         {total.toLocaleString("en-GB")}{" "}
         {params.revisions
           ? "recorded edits"
-          : "notices · " + multiple.toLocaleString("en-GB") + " with multiple versions"}
+          : (total === 1 ? "notice · " : "notices · ") + multiple.toLocaleString("en-GB") + " with multiple versions"}
       </p>
       <div className="ex-list">
         {items.map(({ key, notice: n, archiveDate, previous, id, edits, observed }) => (
@@ -219,7 +219,7 @@ export function NoticeRows({
       </div>
       <div className="ex-actions">
         {compact ? (
-          <Link href={urlFor("/explore/record", params)}>
+          <Link href={urlFor("/explore/record", pinned)}>
             Browse the archive <ArrowRight />
           </Link>
         ) : (

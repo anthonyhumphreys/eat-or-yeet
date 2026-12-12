@@ -436,15 +436,20 @@ export const beginRun = internalMutation({
     region: v.union(v.literal("UK"), v.literal("US")),
     scope: v.string(),
   },
-  handler: (ctx, args) => ctx.db.insert("ingestionRuns", {
-    ...args,
-    status: "running",
-    startedAt: Date.now(),
-    incidentsFound: 0,
-    created: 0,
-    updated: 0,
-    errors: [],
-  }),
+  handler: async (ctx, args) => {
+    // applyImportBatch only accepts the newest run. Close superseded ones
+    // here too, even if their next job never executes. This also marks
+    // unchanged incidents for re-observation before the next upsert.
+    const running = await ctx.db.query("ingestionRuns")
+      .withIndex("by_source_status_completedAt", q => q.eq("source", args.source).eq("status", "running")).collect();
+    const startedAt = Date.now();
+    for (const run of running) {
+      await ctx.db.patch(run._id, { status: "failed", completedAt: startedAt, errors: ["Superseded by a newer source refresh"] });
+    }
+    return ctx.db.insert("ingestionRuns", {
+      ...args, status: "running", startedAt, incidentsFound: 0, created: 0, updated: 0, errors: [],
+    });
+  },
 });
 
 function verifiedUnchanged(state: Doc<"incidentImportState"> | null, match: Doc<"incidentMatchData"> | null, item: ImportItem, fingerprint: string, now: number): boolean {
@@ -560,8 +565,9 @@ export const finishRun = internalMutation({
     updated: v.number(),
     errors: v.array(v.string()),
   },
-  handler: (ctx, args) => {
+  handler: async (ctx, args) => {
     const { runId, ...run } = args;
+    if ((await ctx.db.get("ingestionRuns", runId))?.status !== "running") return;
     return ctx.db.patch(runId, { ...run, completedAt: Date.now(), errors: args.errors.slice(0, 50) });
   },
 });
@@ -692,6 +698,23 @@ async function ingestSource(ctx: ActionCtx, source: IncidentSource): Promise<Imp
 export const getImportWork = internalQuery({
   args: { runId: v.id("ingestionRuns") },
   handler: (ctx, { runId }) => ctx.db.get("ingestionRuns", runId),
+});
+
+// A terminal queue failure (including an expired last lease) can happen
+// before applyImportBatch gets control. Only fail the still-awaited batch.
+export const reconcileFailedImports = internalMutation({
+  args: {},
+  handler: async ({ db }) => {
+    const { results } = await db.sql.prepare(
+      `SELECT DISTINCT r.id FROM job_outbox j JOIN records r ON r.id=json_extract(j.args,'$.runId')
+       WHERE j.status='failed' AND j.operation=? AND r.table_name='ingestionRuns'
+         AND json_extract(r.payload,'$.status')='running'
+         AND json_extract(r.payload,'$.pipeline.nextBatch')=json_extract(j.args,'$.index') LIMIT 20`,
+    ).bind(internal.incidents.processImportBatch.name).all<{ id: Id<"ingestionRuns"> }>();
+    for (const { id } of results) {
+      await db.patch(id, { status: "failed", completedAt: Date.now(), errors: ["Import batch exhausted retries"] });
+    }
+  },
 });
 
 export const getImportResult = internalQuery({

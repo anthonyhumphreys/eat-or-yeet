@@ -37,6 +37,7 @@ export const operations = {
   "incidents.backfillMatchDataBatch": incidents.backfillMatchDataBatch,
   "incidents.backfillMatchDataInternal": incidents.backfillMatchDataInternal,
   "incidents.getImportWork": incidents.getImportWork,
+  "incidents.reconcileFailedImports": incidents.reconcileFailedImports,
   "incidents.getImportResult": incidents.getImportResult,
   "incidents.prepareImport": incidents.prepareImport,
   "incidents.applyImportBatch": incidents.applyImportBatch,

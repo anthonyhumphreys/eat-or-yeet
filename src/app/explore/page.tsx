@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { exploreBrowse } from "@/db/explore";
 import { byId, searchEvidence, studies } from "@/lib/explore/studies";
-import { urlFor, type Params } from "@/lib/explore/params";
+import { monthFilters, urlFor, type Params } from "@/lib/explore/params";
 import { ArchiveMap, CasePlayer } from "./atlas";
 import { getFilters, FilterBar, Invalid, NoticeRows, StudyList } from "./shared";
 
@@ -9,31 +9,30 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
   const params = await searchParams;
   const selected = getFilters(params);
   if (!selected) return <Invalid path="/explore" />;
-  const result = await exploreBrowse(selected);
+  const month = params.month ?? "";
+  const bounds = typeof month === "string" ? monthFilters(selected, month) : null;
+  if (!bounds || typeof month !== "string") return <Invalid path="/explore" />;
+  const timeline = await exploreBrowse(selected);
+  const effective = { ...bounds, snapshot: timeline?.snapshot ?? selected.snapshot };
+  const result = month && timeline ? await exploreBrowse(effective) : timeline;
   const studiesFound = Array.from(new Set(searchEvidence(selected.q, selected.country).map((r) => r.study)));
-  const story = studiesFound[0] ?? byId("cucumbers")!;
-  const archive = Boolean(result?.months.length);
-  const featured = selected.q || selected.country ? studiesFound[0] : story;
+  const archive = Boolean(timeline?.months.length);
+  const featured = urlFor("/explore", effective) === "/explore" ? byId("cucumbers") : undefined;
   return (
     <>
       <h1>Recall atlas</h1>
       <p className="ex-lead">Follow food notices across borders. See who published them and what changed.</p>
-      <FilterBar value={selected} path="/explore" advanced />
+      <FilterBar value={effective} path="/explore" advanced />
       <div className="ex-actions">
-        <a href={urlFor("/explore/list", selected)}>List only</a>
+        <a href={urlFor("/explore/list", effective)}>List only</a>
         <Link href="#cases">Browse investigations</Link>
       </div>
       <div className="ex-grid">
         <div>
-          {result?.months.length ? (
-            <ArchiveMap
-              key={JSON.stringify(selected)}
-              filters={{ ...selected, snapshot: result.snapshot }}
-              months={result.months}
-              initial={typeof params.month === "string" ? params.month : undefined}
-            />
+          {timeline?.months.length && result?.total ? (
+            <ArchiveMap key={JSON.stringify(selected)} filters={effective} months={timeline.months} month={month} />
           ) : featured ? (
-            <CasePlayer key={story.id} study={story} initial={story.id === "cucumbers" ? 6 : 0} />
+            <CasePlayer key={featured.id} study={featured} initial={6} />
           ) : (
             <p className="ex-note">
               No mapped results. <Link href="/explore">Clear the filters</Link>
@@ -45,7 +44,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
           </p>
           <section id="notices">
             <h2>Notice archive</h2>
-            <NoticeRows compact result={result} params={selected} path="/explore" />
+            <NoticeRows compact result={result} params={effective} path="/explore" />
           </section>
         </div>
         <aside id="cases">

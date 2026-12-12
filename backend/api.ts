@@ -89,6 +89,7 @@ export const internal = {
     backfillMatchDataBatch: ref<typeof incidents.backfillMatchDataBatch>("incidents.backfillMatchDataBatch"),
     backfillMatchDataInternal: ref<typeof incidents.backfillMatchDataInternal>("incidents.backfillMatchDataInternal"),
     getImportWork: ref<typeof incidents.getImportWork>("incidents.getImportWork"),
+    reconcileFailedImports: ref<typeof incidents.reconcileFailedImports>("incidents.reconcileFailedImports"),
     getImportResult: ref<typeof incidents.getImportResult>("incidents.getImportResult"),
     prepareImport: ref<typeof incidents.prepareImport>("incidents.prepareImport"),
     applyImportBatch: ref<typeof incidents.applyImportBatch>("incidents.applyImportBatch"),

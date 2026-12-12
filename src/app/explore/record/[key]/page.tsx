@@ -6,6 +6,11 @@ import { changes, countries, dateLabel, factLabel, sources } from "@/lib/explore
 import { numberParam, urlFor, type Params } from "@/lib/explore/params";
 import { Missing } from "../../shared";
 
+type Position = { observed: number; ordinal: number; id: number };
+function earlier(a: Position, b: Position) {
+  return (a.observed - b.observed || a.ordinal - b.ordinal || a.id - b.id) < 0;
+}
+
 const stamp = (ms: number) => new Date(ms).toISOString().replace("T", " ").slice(0, 19) + " UTC";
 export const metadata = { title: "Notice history" };
 export default async function RecordDetail({
@@ -19,10 +24,12 @@ export default async function RecordDetail({
   if (!/^[a-f0-9]{64}$/.test(key)) notFound();
   const query = await searchParams;
   const before = numberParam(query.before),
+    beforeId = numberParam(query.beforeId),
     id = numberParam(query.version),
     base = numberParam(query.compare);
-  if ((query.version && !id) || (query.compare && !base) || (query.before && !before)) notFound();
-  const rows = await exploreHistory({ key, before });
+  if ((query.version && !id) || (query.compare && !base) || (query.before && !before) || (query.beforeId && !beforeId))
+    notFound();
+  const rows = await exploreHistory({ key, before, beforeId });
   if (!rows) return <Missing />;
   if (!rows.length) notFound();
   const find = async (target: number) =>
@@ -31,7 +38,7 @@ export default async function RecordDetail({
   if (!selected) notFound();
   const prior = base ?? selected.previous;
   const old = prior ? await find(prior) : null;
-  if (prior && (!old || old.observed >= selected.observed)) notFound();
+  if (prior && (!old || !earlier(old, selected))) notFound();
   const n = selected.notice,
     [country, label] = sources[n.source];
   const link = "/explore/record/" + key;
@@ -94,6 +101,12 @@ export default async function RecordDetail({
           )}
           <section>
             <h2>Captured details</h2>
+            {n.source === "cfia" && n.published && n.updated && (
+              <p className="ex-meta">
+                Product, category and issue come from the Canadian catalogue updated {dateLabel(n.updated)}. The
+                headline comes from RSS.
+              </p>
+            )}
             <p>{n.detail || "This listing contains only the headline and a link to the publisher."}</p>
             {n.limited && (
               <p className="ex-note">
@@ -129,9 +142,9 @@ export default async function RecordDetail({
             {rows.slice(0, 15).map((row) => (
               <div className="ex-diff" key={row.id}>
                 <Link href={link + "?version=" + row.id} aria-current={row.id === selected.id ? "page" : undefined}>
-                  {stamp(row.observed)}
+                  {stamp(row.observed)} · #{row.id}
                 </Link>
-                {row.observed < selected.observed && (
+                {earlier(row, selected) && (
                   <Link className="ex-inline" href={link + "?version=" + selected.id + "&compare=" + row.id}>
                     Compare with selected
                   </Link>
@@ -140,11 +153,11 @@ export default async function RecordDetail({
             ))}
           </div>
           {rows.length > 15 && (
-            <Link className="ex-inline" href={link + "?version=" + selected.id + "&before=" + rows[14].observed}>
+            <Link className="ex-inline" href={link + "?version=" + selected.id + "&beforeId=" + rows[14].id}>
               Older versions
             </Link>
           )}
-          {(before || id) && (
+          {(before || beforeId || id) && (
             <Link className="ex-inline" href={link}>
               Latest observation
             </Link>

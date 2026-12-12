@@ -132,6 +132,68 @@ export function factLabel(fact: Fact) {
   return [fact.role, fact.value, fact.period, fact.group ? "Group " + fact.group : ""].filter(Boolean).join(" · ");
 }
 
+// A group number identifies related fields within one edition only. Sort
+// whole tuples, preserving repeated rows and the links between lots and codes.
+const factKey = (f: Fact) => JSON.stringify([f.role, f.value, f.period]);
+const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+function factGroups(facts: Fact[]) {
+  const groups = new Map<string, Fact[]>();
+  for (const fact of facts) {
+    const key = fact.group ?? "";
+    const group = groups.get(key) ?? [];
+    group.push(fact);
+    groups.set(key, group);
+  }
+  const single = groups.get("") ?? [];
+  groups.delete("");
+  const sort = (rows: Fact[]) => rows.sort((a, b) => compare(factKey(a), factKey(b)));
+  const grouped = [...groups.values()].map((rows) => ({ key: JSON.stringify(sort(rows).map(factKey)), rows }));
+  return { single: sort(single), grouped: grouped.sort((a, b) => compare(a.key, b.key)) };
+}
+export function orderedFacts(facts: Fact[]) {
+  const { single, grouped } = factGroups(facts);
+  return [...single, ...grouped.flatMap(({ rows }, i) => rows.map((f) => ({ ...f, group: String(i + 1) })))];
+}
+
+function changedFacts(before: Fact[], after: Fact[]) {
+  const a = factGroups(before),
+    b = factGroups(after);
+  const removed: Fact[] = [],
+    added: Fact[] = [];
+  function compareGroup(left: Fact[], right: Fact[]) {
+    const remaining = [...right];
+    for (const fact of left) {
+      const index = remaining.findIndex((f) => factKey(f) === factKey(fact));
+      if (index < 0) removed.push(fact);
+      else remaining.splice(index, 1);
+    }
+    added.push(...remaining);
+  }
+  compareGroup(a.single, b.single);
+  // Cancel identical tuples first, even if a new row shifted every index.
+  const unmatched = a.grouped.filter(({ key }) => {
+    const index = b.grouped.findIndex((g) => g.key === key);
+    if (index < 0) return true;
+    b.grouped.splice(index, 1);
+    return false;
+  });
+  for (const { rows } of unmatched) {
+    const keys = new Set(rows.map(factKey));
+    let best = -1,
+      overlap = 0;
+    for (const [index, g] of b.grouped.entries()) {
+      const count = g.rows.filter((f) => keys.has(factKey(f))).length;
+      if (count > overlap) {
+        best = index;
+        overlap = count;
+      }
+    }
+    compareGroup(rows, best < 0 ? [] : b.grouped.splice(best, 1)[0].rows);
+  }
+  for (const g of b.grouped) added.push(...g.rows);
+  return { removed, added };
+}
+
 export function changes(before: Notice, after: Notice) {
   const fields = ["title", "published", "updated", "revision", "detail", "status", "url", "limited"] as const;
   const result = fields.flatMap((field) =>
@@ -145,12 +207,11 @@ export function changes(before: Notice, after: Notice) {
           },
         ],
   );
-  const a = new Set(before.facts.map(factLabel)),
-    b = new Set(after.facts.map(factLabel));
+  const { removed, added } = changedFacts(before.facts, after.facts);
   return [
     ...result,
-    ...[...a].filter((x) => !b.has(x)).map((value) => ({ field: "Removed", before: value, after: "" })),
-    ...[...b].filter((x) => !a.has(x)).map((value) => ({ field: "Added", before: "", after: value })),
+    ...removed.map((f) => ({ field: "Removed", before: factLabel(f), after: "" })),
+    ...added.map((f) => ({ field: "Added", before: "", after: factLabel(f) })),
   ];
 }
 

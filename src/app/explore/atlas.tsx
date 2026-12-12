@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import {
@@ -275,14 +276,14 @@ export function CasePlayer({
 export function ArchiveMap({
   months,
   filters,
-  initial,
+  month,
 }: {
   months: { source: Source; month: string; total: number }[];
   filters: Filters;
-  initial?: string;
+  month: string;
 }) {
+  const router = useRouter();
   const periods = [...new Set(months.map((m) => m.month))].sort();
-  const [month, setMonth] = useState(initial && periods.includes(initial) ? initial : "");
   const counts: Partial<Record<Country, number>> = {};
   let total = 0;
   for (const row of months) {
@@ -291,16 +292,8 @@ export function ArchiveMap({
     counts[c] = (counts[c] ?? 0) + row.total;
     total += row.total;
   }
-  const start = month + "-01",
-    end = month + "-" + new Date(Date.UTC(+month.slice(0, 4), +month.slice(5), 0)).getUTCDate();
   const link = (country?: Country) =>
-    urlFor("/explore/record", {
-      ...filters,
-      page: 1,
-      country: country ?? filters.country,
-      from: month && (!filters.from || start > filters.from) ? start : filters.from,
-      to: month && (!filters.to || end < filters.to) ? end : filters.to,
-    });
+    urlFor("/explore/record", { ...filters, page: 1, country: country ?? filters.country });
   const value = month ? periods.indexOf(month) : periods.length;
   return (
     <div className="ex-figure">
@@ -310,8 +303,11 @@ export function ArchiveMap({
         max={periods.length}
         label={month || "All months"}
         onChange={(i) => {
-          setMonth(periods[i] ?? "");
-          replaceParam("month", periods[i] ?? "");
+          const url = new URL(window.location.href);
+          if (periods[i]) url.searchParams.set("month", periods[i]);
+          else url.searchParams.delete("month");
+          url.searchParams.delete("page");
+          router.replace(url.pathname + url.search + url.hash, { scroll: false });
         }}
       />
       <div className="ex-event" aria-live="polite">

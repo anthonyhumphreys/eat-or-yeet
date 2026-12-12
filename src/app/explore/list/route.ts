@@ -1,6 +1,6 @@
 import { exploreBrowse, exploreHistory } from "@/db/explore";
 import { countries, countryKeys, dateLabel, factLabel, sources } from "@/lib/explore/model";
-import { filters, urlFor } from "@/lib/explore/params";
+import { filters, numberParam, urlFor } from "@/lib/explore/params";
 import { searchEvidence } from "@/lib/explore/studies";
 
 const escape = (text: string) =>
@@ -33,9 +33,11 @@ function page(body: string, status = 200) {
 export async function GET(request: Request) {
   const args = Object.fromEntries(new URL(request.url).searchParams);
   if (args.key) {
-    if (!/^[a-f0-9]{64}$/.test(args.key) || (args.before && !/^[1-9]\d{0,14}$/.test(args.before)))
+    const before = numberParam(args.before),
+      beforeId = numberParam(args.beforeId);
+    if (!/^[a-f0-9]{64}$/.test(args.key) || (args.before && !before) || (args.beforeId && !beforeId))
       return page("Invalid record", 400);
-    const rows = await exploreHistory({ key: args.key, before: args.before ? Number(args.before) : undefined });
+    const rows = await exploreHistory({ key: args.key, before, beforeId });
     if (!rows) return page("Archive unavailable", 503);
     if (!rows.length) return page("Unknown record", 404);
     return page(
@@ -49,7 +51,7 @@ export async function GET(request: Request) {
     ${link(n.url, "Read the official source")} · ${link("/explore/export?key=" + args.key + "&version=" + id, "Evidence JSON")}</article>`,
           )
           .join("") +
-        (rows.length > 15 ? link(path + "?key=" + args.key + "&before=" + rows[14].observed, "Older versions") : ""),
+        (rows.length > 15 ? link(path + "?key=" + args.key + "&beforeId=" + rows[14].id, "Older versions") : ""),
     );
   }
   let value;
