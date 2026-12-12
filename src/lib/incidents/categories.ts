@@ -1,5 +1,6 @@
 import { normaliseGtin } from "../matching/normalise";
 import { containsWords, words } from "./words";
+import { toyCategories } from "./toys";
 
 // Food types organise the browse feed. They never enter the safety matcher.
 //
@@ -41,8 +42,8 @@ export const medicineCategories = ["Prescription medicines", "Over-the-counter m
 
 export type MedicineCategory = (typeof medicineCategories)[number];
 
-/** Every browse category, in display order. */
-export const productCategories = [...foodCategories, ...medicineCategories] as const;
+/** Every browse category, in display order. Toy categories come from toy sources only (see toys.ts). */
+export const productCategories = [...foodCategories, ...medicineCategories, ...toyCategories] as const;
 
 export type ProductCategory = (typeof productCategories)[number];
 

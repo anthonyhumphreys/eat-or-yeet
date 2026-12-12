@@ -15,9 +15,16 @@ const labels: Record<TargetType, string> = {
   eggProducerCode: "Egg code",
   country: "Country",
   retailer: "Sold at",
+  model: "Model or code",
 };
-const codeTypes = new Set<TargetType>(["gtin", "batch", "lot", "establishment", "approval", "eggProducerCode"]);
+const codeTypes = new Set<TargetType>(["gtin", "batch", "lot", "establishment", "approval", "eggProducerCode", "model"]);
 const datePrefix = /^affected date information:\s*/i;
+
+/** Model targets keep the notice's own name for the code ("Amazon ASIN", "SKU") in their notes. */
+function targetLabel(target: MatchableTarget) {
+  if (target.type === "model" && target.notes) return target.notes;
+  return labels[target.type as TargetType] ?? target.type;
+}
 
 /** One block per affected product, with the identifiers you would compare against your pack. */
 export function IncidentTargets({ targets }: { targets: MatchableTarget[] }) {
@@ -29,20 +36,23 @@ export function IncidentTargets({ targets }: { targets: MatchableTarget[] }) {
     <ul className="divide-y rounded-xl border">
       {[...groups.values()].map((group) => {
         const title = group.find((target) => target.type === "product") ?? group[0];
-        const notes = [...new Set(group.map((target) => target.notes?.replace(datePrefix, "")).filter(Boolean))];
+        const noted = group.filter((target) => target.type !== "model" && target.notes);
+        const dates = [...new Set(noted.filter((target) => datePrefix.test(target.notes!)).map((target) => target.notes!.replace(datePrefix, "")))];
+        const notes = [...new Set(noted.filter((target) => !datePrefix.test(target.notes!)).map((target) => target.notes!))];
         const details = group.filter((target) => target !== title);
         return (
           <li key={title.id} className="p-4 sm:p-5">
             <p className="font-semibold leading-snug">{title.value}</p>
-            {details.length || notes.length ? (
+            {notes.length ? <p className="mt-1 max-w-[65ch] text-sm leading-6 text-muted-foreground">{notes.join(" ")}</p> : null}
+            {details.length || dates.length ? (
               <dl className="mt-3 grid grid-cols-[minmax(0,8.5rem)_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
                 {details.map((target) => (
                   <div key={target.id} className="contents">
-                    <dt className="text-muted-foreground">{labels[target.type as TargetType] ?? target.type}</dt>
-                    <dd className={codeTypes.has(target.type as TargetType) ? "font-mono text-[0.8125rem] font-semibold tracking-wide" : "font-medium"}>{target.value}</dd>
+                    <dt className="text-muted-foreground">{targetLabel(target)}</dt>
+                    <dd className={`min-w-0 break-words ${codeTypes.has(target.type as TargetType) ? "font-mono text-[0.8125rem] font-semibold tracking-wide" : "font-medium"}`}>{target.value}</dd>
                   </div>
                 ))}
-                {notes.length ? <div className="contents"><dt className="text-muted-foreground">Dates on pack</dt><dd className="font-medium tabular-nums">{notes.join("; ")}</dd></div> : null}
+                {dates.length ? <div className="contents"><dt className="text-muted-foreground">Dates on pack</dt><dd className="font-medium tabular-nums">{dates.join("; ")}</dd></div> : null}
               </dl>
             ) : null}
           </li>

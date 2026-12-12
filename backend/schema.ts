@@ -22,6 +22,15 @@ const productCategory = v.union(
   v.literal("Prescription medicines"),
   v.literal("Over-the-counter medicines"),
   v.literal("Other medicines"),
+  v.literal("Baby & toddler toys"),
+  v.literal("Soft toys & dolls"),
+  v.literal("Slime, squishy & sensory"),
+  v.literal("Magnetic & building toys"),
+  v.literal("Electronic & light-up toys"),
+  v.literal("Dress-up & costumes"),
+  v.literal("Arts, crafts & science"),
+  v.literal("Outdoor & ride-on"),
+  v.literal("Other toys"),
 );
 const superCategory = v.union(
   v.literal("Baby"),
@@ -29,6 +38,7 @@ const superCategory = v.union(
   v.literal("Food"),
   v.literal("Medical"),
   v.literal("Pet"),
+  v.literal("Toys"),
 );
 const ingestionStatus = v.union(
   v.literal("running"),
@@ -51,6 +61,7 @@ const targetType = v.union(
   v.literal("eggProducerCode"),
   v.literal("country"),
   v.literal("retailer"),
+  v.literal("model"),
 );
 
 const incidentTarget = v.object({

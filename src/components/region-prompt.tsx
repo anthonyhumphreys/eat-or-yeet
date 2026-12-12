@@ -8,8 +8,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { regionNames, type WarningRegion } from "@/lib/location";
 
 const sources: Record<WarningRegion, string> = {
-  UK: "Food Standards Agency recalls",
-  US: "FDA and USDA recalls",
+  UK: "Food Standards Agency recalls, plus OPSS toy recalls",
+  US: "FDA and USDA recalls, plus CPSC toy recalls",
 };
 
 /**

@@ -58,6 +58,8 @@ export const TargetTypeSchema = z.enum([
   "eggProducerCode",
   "country",
   "retailer",
+  // Model numbers, SKUs and marketplace listing IDs from product-safety notices. Never matched against packs.
+  "model",
 ]);
 
 export type TargetType = z.infer<typeof TargetTypeSchema>;

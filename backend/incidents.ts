@@ -13,6 +13,9 @@ import { FDA_ALEXANDRIA_DAILY_CREDITS, FDA_ALEXANDRIA_LOOKUP_CREDITS, fetchAlexa
 import { fsisIncidentsForSync, fsisSource } from "../src/lib/incidents/fsis";
 import { readFsisSnapshot } from "../src/lib/incidents/fsis-snapshot";
 import { fsaSource } from "../src/lib/incidents/fsa";
+import { OPSS_AUTHORITY, opssToySource } from "../src/lib/incidents/opss";
+import { CPSC_AUTHORITY, cpscToySource } from "../src/lib/incidents/cpsc";
+import { toyBrowseCategories } from "../src/lib/incidents/toy-categories";
 import type { IncidentSource, NormalisedIncident, TrackedSourceNotice } from "../src/lib/incidents/types";
 import { browseCategories, incidentSuperCategories, medicineBrowseCategories, namedRetailers, rowSuperCategories, type ProductCategory } from "../src/lib/incidents/browse";
 import { buildDatasetStatus, type IngestionRunSummary } from "../src/lib/incidents/dataset-status";
@@ -29,7 +32,9 @@ import { sameIncidentContent } from "../src/lib/incidents/unchanged";
 import { incidentFingerprint } from "../src/lib/incidents/fingerprint";
 import { IMPORT_ARCHIVE_AUDIT_MS, invalidateImportState } from "./lib/import_state";
 
-const sources: IncidentSource[] = [fsaSource, fdaSource, fdaAnnouncementsSource, fsisSource, fdaDrugSource];
+const sources: IncidentSource[] = [fsaSource, fdaSource, fdaAnnouncementsSource, fsisSource, fdaDrugSource, opssToySource, cpscToySource];
+// OPSS recalls missing from the listing are rechecked by their GOV.UK path, kept in the source record.
+const TRACKED_IDENTITY_SOURCES = new Set(["fsis", "opss-toys"]);
 // Pack checks only cover food, so only food sources gate a "no match" result.
 const checkSources = sources.filter((source) => source.superCategory === "Food");
 const UPSERT_BATCH_SIZE = 25;
@@ -120,7 +125,9 @@ function compactMatchRecord(incidentId: Id<"incidents">, item: MatchProjectionIn
   const sourceSuperCategory = sources.find((source) => source.id === sourceKey)?.superCategory;
   const categories: ProductCategory[] = sourceSuperCategory === "Medical"
     ? medicineBrowseCategories(item.originalSourceData)
-    : browseCategories(browseSource);
+    : sourceSuperCategory === "Toys"
+      ? toyBrowseCategories(item)
+      : browseCategories(browseSource);
 
   return {
     incidentId,
@@ -158,6 +165,8 @@ function inferSourceKey(authority: string, sourceId: string): string | undefined
     return sourceId.startsWith("D-") ? "fda-drugs" : "fda";
   }
   if (authority.startsWith("U.S. Department of Agriculture") && authority.includes("Food Safety and Inspection Service")) return "fsis";
+  if (authority === OPSS_AUTHORITY) return "opss-toys";
+  if (authority === CPSC_AUTHORITY) return "cpsc-toys";
   return undefined;
 }
 
@@ -342,9 +351,9 @@ export const getActiveSourceIdsPage = internalQuery({
     const page = await ctx.db
       .query("incidentMatchData")
       .withIndex("by_sourceKey_status", (q) => q.eq("sourceKey", sourceKey).eq("status", "active"))
-      .paginate({ numItems: sourceKey === "fsis" ? UPSERT_BATCH_SIZE : READ_PAGE_SIZE, maximumBytesRead: READ_PAGE_BYTES, cursor });
+      .paginate({ numItems: TRACKED_IDENTITY_SOURCES.has(sourceKey) ? UPSERT_BATCH_SIZE : READ_PAGE_SIZE, maximumBytesRead: READ_PAGE_BYTES, cursor });
     const trackedNotices: TrackedSourceNotice[] = [];
-    const needsIdentity = page.page.filter(row => sourceKey === "fsis"
+    const needsIdentity = page.page.filter(row => TRACKED_IDENTITY_SOURCES.has(sourceKey)
       || (sourceKey === "fda" && row.sourceId.startsWith("unclassified-")));
     if (needsIdentity.length) {
       await ctx.db.preloadIds(needsIdentity.map(row => row.incidentId));
@@ -623,7 +632,7 @@ async function ingestSource(ctx: ActionCtx, source: IncidentSource): Promise<Imp
   try {
     const existingSourceIds: string[] = [];
     const trackedNotices: TrackedSourceNotice[] = [];
-    if (source.id === "fda" || source.id === "fda-drugs" || source.id === "fsis") {
+    if (source.id === "fda" || source.id === "fda-drugs" || source.id === "fsis" || source.id === "opss-toys") {
       if (source.id === "fda") await ctx.runAction(internal.incidents.repairLegacyFdaSourceIdsInternal, {});
       let cursor: string | null = null;
       let isDone = false;

@@ -26,6 +26,8 @@ const defaultWeights: Record<TargetType, number> = {
   eggProducerCode: 70,
   country: 10,
   retailer: 15,
+  // Product-safety identifiers. Observations have no model field, so these never match a pack.
+  model: 0,
 };
 
 const codeTypes = new Set<TargetType>([
@@ -270,6 +272,7 @@ function reasonFor(target: MatchableTarget, candidate: string): MatchReason {
     eggProducerCode: "Egg producer code",
     country: "Country of origin",
     retailer: "Retailer",
+    model: "Model or code",
   };
   return {
     type: target.type,

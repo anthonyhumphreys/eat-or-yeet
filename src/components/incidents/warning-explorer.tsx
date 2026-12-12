@@ -35,10 +35,23 @@ const STEP = BROWSE_PAGE_SIZE;
 const HOME_LIMIT = 10;
 // "Medical" stays the stored value and URL; people see "Pharmaceutical".
 const superCategoryLabels: Partial<Record<SuperCategory, string>> = { Medical: "Pharmaceutical" };
-const sourceNames: Record<WarningRegion, string> = { UK: "Food Standards Agency", US: "FDA and USDA FSIS" };
+const foodSources: Record<WarningRegion, string> = { UK: "Food Standards Agency", US: "FDA and USDA FSIS" };
+const toySources: Record<WarningRegion, string> = { UK: "Office for Product Safety and Standards", US: "Consumer Product Safety Commission" };
+const allSources: Record<WarningRegion, string> = { UK: "FSA and OPSS", US: "FDA, USDA FSIS and CPSC" };
+
+function sourceName(region: WarningRegion, type?: SuperCategory) {
+  if (type === "Toys") return toySources[region];
+  if (type === "Medical") return "FDA";
+  if (type === "Food") return foodSources[region];
+  return allSources[region];
+}
 const officialUrls: Record<WarningRegion, string> = {
   UK: "https://alerts.food.gov.uk/",
   US: "https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts",
+};
+const toyUrls: Record<WarningRegion, string> = {
+  UK: "https://www.gov.uk/product-safety-alerts-reports-recalls?product_category%5B%5D=toys",
+  US: "https://www.cpsc.gov/Recalls",
 };
 const tagTone: Record<HazardKind, string> = {
   pathogen: "bg-yeet-soft text-yeet",
@@ -76,6 +89,7 @@ const WarningRow = memo(function WarningRow({ row, query, returnTo }: { row: Exp
             <span className={`rounded-full px-2 font-semibold ${tagTone[row.hazard.kind]}`}><span className="sr-only">Hazard: </span>{row.hazard.label}</span>
             <span>{row.categories.join(", ")}</span>
             {row.superCategories.includes("Medical") ? <span>Published report · current status unverified</span> : null}
+            {name.notice ? <span>{name.notice === "report" ? "Safety report" : "Safety alert"}</span> : null}
             {row.stores.length ? <span>Sold at <Highlight text={row.stores.join(", ")} query={query} /></span> : null}
           </span>
           <span className="mt-1.5 block text-xs leading-5 text-muted-foreground sm:hidden">
@@ -126,7 +140,16 @@ function currentBrowseState(initial: ExplorerFilters, initialPage: number) {
   }, page: Number(params.get("page") ?? 1) };
 }
 
-export function WarningExplorer({ rows, region, path, initial, initialPage = 1, serverPage }: { rows: ExplorerRow[] | null; region: WarningRegion; path: "/" | "/incidents"; initial: ExplorerFilters; initialPage?: number; serverPage?: BrowsePage }) {
+export function WarningExplorer({ rows, region, path, initial, initialPage = 1, serverPage, topAlert, newsButton }: {
+  rows: ExplorerRow[] | null;
+  region: WarningRegion;
+  path: "/" | "/incidents";
+  initial: ExplorerFilters;
+  initialPage?: number;
+  serverPage?: BrowsePage;
+  topAlert: ReactNode;
+  newsButton: ReactNode;
+}) {
   const [filters, setFilters] = useState<ExplorerFilters>(() => currentBrowseState(initial, initialPage).filters);
   const [limit, setLimit] = useState(() => {
     const requested = STEP * currentBrowseState(initial, initialPage).page;
@@ -196,7 +219,9 @@ export function WarningExplorer({ rows, region, path, initial, initialPage = 1, 
   const page = Math.max(1, Math.ceil((indexed.page ? limit : Math.min(limit, results.length)) / STEP));
   const returnTo = filterUrl(path, region, filters, page);
   const filtered = Boolean(q || hazard || type || category || store);
-  const countLabel = `${total.toLocaleString("en-GB")} ${total === 1 ? "recall" : "recalls"}`;
+  const noun = type === "Toys" ? "notice" : "recall";
+  const countNoun = total === 1 ? noun : `${noun}s`;
+  const countLabel = `${total.toLocaleString("en-GB")} ${countNoun}`;
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -276,8 +301,8 @@ export function WarningExplorer({ rows, region, path, initial, initialPage = 1, 
     ...(store ? [[store, { store: undefined }] as [string, Partial<ExplorerFilters>]] : []),
   ];
 
-  return (
-    <div id="warnings" className="min-w-0 scroll-mt-4">
+  const warnings = (
+    <div id="warnings" className="mt-6 min-w-0 scroll-mt-4">
       {tabs.types.length > 1 ? (
         <div ref={typesRef} className="relative -mx-4 mb-3 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0" role="group" aria-label="Filter by kind of product">
           <div className="flex gap-2 border-b pb-3 sm:flex-wrap">
@@ -328,7 +353,7 @@ export function WarningExplorer({ rows, region, path, initial, initialPage = 1, 
             enterKeyHint="search"
             onChange={(event) => update({ q: event.target.value }, false)}
             onKeyDown={(event) => { if (event.key === "Escape" && q) { event.preventDefault(); update({ q: "" }, false); } }}
-            placeholder="Product, brand, allergen or shop"
+            placeholder={type === "Toys" ? "Toy, brand, model, barcode or shop" : "Product, brand, allergen or shop"}
             className="h-12 w-full min-w-0 rounded-xl border bg-background pl-12 pr-14 text-base shadow-[0_1px_2px_rgb(29_26_22/6%)] placeholder:text-muted-foreground hover:border-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-search-cancel-button]:hidden"
           />
           {q ? (
@@ -353,9 +378,9 @@ export function WarningExplorer({ rows, region, path, initial, initialPage = 1, 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b pb-3">
           <div className="min-w-0">
             <h2 className="text-lg font-bold tracking-tight">
-              {rows ? <><RecallCount value={total} pending={indexed.loading} /> {total === 1 ? "recall" : "recalls"}{filtered ? " found" : ` in the ${region}`}</> : `${region} recalls`}
+              {rows ? <><RecallCount value={total} pending={indexed.loading} /> {countNoun}{filtered ? " found" : ` in the ${region}`}</> : `${region} recalls`}
             </h2>
-            <p className="text-xs text-muted-foreground">Newest first · {sourceNames[region]}</p>
+            <p className="text-xs text-muted-foreground">Newest first · {sourceName(region, type)}</p>
           </div>
           <div className="flex items-center gap-3">
             {filtered ? (
@@ -370,7 +395,7 @@ export function WarningExplorer({ rows, region, path, initial, initialPage = 1, 
       {!rows ? (
         <div role="status" className="py-10">
           <p className="font-bold">Warnings are temporarily unavailable.</p>
-          <p className="mt-2 max-w-[60ch] text-sm leading-6 text-muted-foreground">Try again shortly, or read the <a className="font-semibold underline underline-offset-4 hover:text-foreground" href={officialUrls[region]}>official recall notices</a>.</p>
+          <p className="mt-2 max-w-[60ch] text-sm leading-6 text-muted-foreground">Try again shortly, or read the <a className="font-semibold underline underline-offset-4 hover:text-foreground" href={type === "Toys" ? toyUrls[region] : officialUrls[region]}>official recall notices</a>.</p>
         </div>
       ) : results.length ? (
         <ul>
@@ -394,7 +419,7 @@ export function WarningExplorer({ rows, region, path, initial, initialPage = 1, 
                 ))}
               </div>
             ) : null}
-            <p className="mt-4 max-w-[60ch] text-sm leading-6 text-muted-foreground">No match here does not mean a product is safe.{type === "Medical" ? " For a medicine, check the latest official information or ask a pharmacist." : !type || type === "Food" || type === "Baby" ? <> Have a food pack? <Link href="/search" className="font-semibold text-link underline underline-offset-4">Check its codes and dates</Link>.</> : null}</p>
+            <p className="mt-4 max-w-[60ch] text-sm leading-6 text-muted-foreground">No match here does not mean a product is safe.{type === "Medical" ? " For a medicine, check the latest official information or ask a pharmacist." : type === "Toys" ? " For a toy, check the maker’s website or ask the shop you bought it from." : !type || type === "Food" || type === "Baby" ? <> Have a food pack? <Link href="/search" className="font-semibold text-link underline underline-offset-4">Check its codes and dates</Link>.</> : null}</p>
           </div>
         </div>
       )}
@@ -424,5 +449,13 @@ export function WarningExplorer({ rows, region, path, initial, initialPage = 1, 
         </div>
       ) : null}
     </div>
+  );
+
+  return (
+    <>
+      {!type || type === "Food" || type === "Baby" ? topAlert : null}
+      {newsButton}
+      {warnings}
+    </>
   );
 }

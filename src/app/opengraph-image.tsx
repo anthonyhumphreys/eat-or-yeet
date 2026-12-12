@@ -17,7 +17,7 @@ export default function OpenGraphImage() {
       </div>
       <div style={{ display: "flex", flexDirection: "column" }}>
         <div style={{ fontSize: 86, fontWeight: 900, letterSpacing: "-4px", lineHeight: 1.02 }}>Food recalls, in one place.</div>
-        <div style={{ marginTop: 24, maxWidth: 960, fontSize: 38, lineHeight: 1.25, color: "#4a443b" }}>Every active recall and allergy alert from the FSA, FDA and USDA, newest first.</div>
+        <div style={{ marginTop: 24, maxWidth: 960, fontSize: 38, lineHeight: 1.25, color: "#4a443b" }}>Food recalls, allergy alerts and toy recalls from the FSA, OPSS, FDA, USDA and CPSC, newest first.</div>
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 24, color: "#6b6358" }}>
         <div style={{ display: "flex", width: 40, height: 8, borderRadius: 4, background: brandColors.marigold }} />

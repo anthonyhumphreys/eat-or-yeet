@@ -1,0 +1,392 @@
+{
+ "magnetRobots": {
+  "RecallID": 11068,
+  "RecallNumber": "27096",
+  "RecallDate": "2026-11-19T00:00:00",
+  "Description": "This recall involves CHE-US magnetic stick figure toys. The robot-shaped toys were sold in sets of five or 10 purple, blue, yellow, red and green stick figures. Each stick figure has four small magnets, one in each hand and foot. “X004N3MGCB” is printed on the back of the product packaging.",
+  "URL": "https://cpsc.gov/Recalls/2027/CHE-US-Recalls-Magnetic-Robot-Toys-Due-to-Risk-of-Serious-Injury-or-Death-from-Magnet-Ingestion-Violate-Mandatory-Standard-for-Toys",
+  "Title": "CHE-US Recalls Magnetic Robot Toys Due to Risk of Serious Injury or Death from Magnet Ingestion; Violate Mandatory Standard for Toys",
+  "ConsumerContact": "CHE-US by email at CHE-USMagneticRobotToysRecall@outlook.com.",
+  "LastPublishDate": "2026-11-19T00:00:00",
+  "Products": [
+   {
+    "Name": "CHE-US Magnetic Robot Toys",
+    "Description": "",
+    "Model": "",
+    "Type": "Toy Figures",
+    "CategoryID": "2192",
+    "NumberOfUnits": "About 101,282"
+   }
+  ],
+  "Inconjunctions": [],
+  "Images": [
+   {
+    "URL": "https://www.cpsc.gov/s3fs-public/CHE-US1_0.png",
+    "Caption": "Recalled CHE-US Magnetic Robot Stick Figures"
+   },
+   {
+    "URL": "https://www.cpsc.gov/s3fs-public/CHE-US2_0.png",
+    "Caption": "X004N3MGCB is printed on the back of the CHE-US magnetic robot stick figures' product packaging"
+   }
+  ],
+  "Injuries": [
+   {
+    "Name": "None reported."
+   }
+  ],
+  "Manufacturers": [],
+  "Retailers": [
+   {
+    "Name": "Sold Online At:\nAmazon.com from April 2025 through August 2026 for between t $9 and $18.",
+    "CompanyID": ""
+   },
+   {
+    "Name": "Guangzhou Shian Trading Co., Ltd., dba CHE-US/CHESLICR, of China.",
+    "CompanyID": ""
+   }
+  ],
+  "Importers": [],
+  "Distributors": [],
+  "SoldAtLabel": null,
+  "ManufacturerCountries": [
+   {
+    "Country": "China"
+   }
+  ],
+  "ProductUPCs": [],
+  "Hazards": [
+   {
+    "Name": "The recalled magnetic stick figures violate the mandatory standard for toys because when pulled apart, the figures’ arms and legs liberate high-powered magnets posing an ingestion hazard to children. When high-powered magnets are swallowed, the ingested magnets can attract each other, or other metal objects, and become lodged in the digestive system. This can result in perforations, twisting, and/or blockage of the intestines, blood poisoning and death.",
+    "HazardType": "",
+    "HazardTypeID": ""
+   }
+  ],
+  "Remedies": [
+   {
+    "Name": "Consumers should stop using the stick figures immediately, take them away from children and contact CHE-US for a full refund. Consumers will be asked to send a photo of the toys in the trash to CHE-USMagneticRobotToysRecall@outlook.com. Consumers should then dispose of the recalled product."
+   }
+  ],
+  "RemedyOptions": [
+   {
+    "Option": "Refund"
+   }
+  ]
+ },
+ "mistitledPool": {
+  "RecallID": 10585,
+  "RecallNumber": "26227",
+  "RecallDate": "2026-01-29T00:00:00",
+  "Description": "This recall involves all Sunneday and Blue Bay brand above-ground pools 48 inches and taller. Model information and the Sunneday or Blue Bay logo are printed on the liner on the outside of the pool. Pool models subject to this recall include: Model Description UPC Code 70018 Sunneday Oasis Cottage 18'x52\" 850022858529 70024 Sunneday Oasis Cottage 24'x52\" 850022858536 358015W Blue Bay Softsided Pool 15'x48\" 191127003583 359015G Blue Bay Softsided Pool 15'x48\" 191127003590 360018W Blue Bay Softsided Pool 18'x52\" 191127003606 361018G Blue Bay Softsided Pool 18'x52\" 191127003613 380018T Blue Bay Softsided Pool 18'x52\" 191127003804 The recalled above-ground pools contain a compression strap (also referred to as a reinforcing belt) that wraps around the pool on the outside of the vertical support poles, and may create a foothold, allowing a child to access the pool and drown. Children can still gain access to the pools using these footholds even if the ladder is removed. CPSC's website www.PoolSafely.gov has free, downloadable educational materials available to the public on pool safety including information on barriers, covers, alarms and other safety information.",
+  "URL": "https://www.cpsc.gov/Recalls/2026/Sunneday-and-Blue-Bay-Above-Ground-Pools-48-Inches-and-Taller-Recalled-Due-to-Drowning-Hazard-Manufactured-by-Starmatrix-Group",
+  "Title": "Hobby Lobby Recalls Giraffe and Llama Plush Toys with Clips Due to Drowning Hazard; Manufactured by Starmatrix Group Drowning Hazard; Manufactured by Starmatrix Group",
+  "ConsumerContact": "Starmatrix toll-free at (888) 254-2714 from 9 a.m. to 5 p.m. ET Monday through Friday, email at info@starmatrix.cn or online at https://www.starmatrix.cn/page-81484.html or go to www.starmatrix.cn and click on \"Product Recalls\" at the top of the page for more information.",
+  "LastPublishDate": "2026-01-29T00:00:00",
+  "Products": [
+   {
+    "Name": "Sunneday and Blue Bay brand 48-inch and taller above-ground pools",
+    "Description": "",
+    "Model": "",
+    "Type": "",
+    "CategoryID": "",
+    "NumberOfUnits": "About 2,390"
+   }
+  ],
+  "Inconjunctions": [],
+  "Images": [
+   {
+    "URL": "https://www.cpsc.gov/s3fs-public/SunnedayOasis-1.png",
+    "Caption": "Recalled Sunneday Oasis Cottage Above-Ground Pool Models 70018 and 70024"
+   },
+   {
+    "URL": "https://www.cpsc.gov/s3fs-public/SunnedayOasis-2.png",
+    "Caption": "Recalled Blue Bay Above-Ground Pool Models 358015W, 359015G, 360018W, 361018G, and 380018T"
+   }
+  ],
+  "Injuries": [
+   {
+    "Name": "None reported"
+   }
+  ],
+  "Manufacturers": [
+   {
+    "Name": "Starmatrix Group Inc., of China",
+    "CompanyID": ""
+   }
+  ],
+  "Retailers": [
+   {
+    "Name": "Online at Amazon.com and www.sunneday.com from January 2024 through October 2025 for between $500 and $1,210 depending on the size and model of the pool and accessories purchased.",
+    "CompanyID": ""
+   }
+  ],
+  "Importers": [],
+  "Distributors": [],
+  "SoldAtLabel": null,
+  "ManufacturerCountries": [
+   {
+    "Country": "China"
+   }
+  ],
+  "ProductUPCs": [
+   {
+    "UPC": "850022858529"
+   },
+   {
+    "UPC": "850022858536"
+   },
+   {
+    "UPC": "191127003583"
+   },
+   {
+    "UPC": "191127003590"
+   },
+   {
+    "UPC": "191127003606"
+   },
+   {
+    "UPC": "191127003613"
+   },
+   {
+    "UPC": "191127003804"
+   }
+  ],
+  "Hazards": [
+   {
+    "Name": "The compression strap that surrounds the outside of the pool legs may create a foothold, allowing a child access to the pool, posing a drowning risk.",
+    "HazardType": "",
+    "HazardTypeID": ""
+   }
+  ],
+  "Remedies": [
+   {
+    "Name": "Consumers should contact Starmatrix to request a free repair kit. In the interim, consumers should ensure that children cannot access the pool unattended or, alternatively, drain the pool until the repair can be installed."
+   }
+  ],
+  "RemedyOptions": [
+   {
+    "Option": "Repair"
+   }
+  ]
+ },
+ "teether": {
+  "RecallID": 10961,
+  "RecallNumber": "26719",
+  "RecallDate": "2026-08-27T00:00:00",
+  "Description": "This recall involves HABA Rainbow Rattle Grasping and Teething Toy item number 2012261001 and batch code 0925. The rattle grasping and teething toy features plastic rattling rings that produce sound when moved. Constructed from wood with multiple materials and colorful components, designed for infant grasping, sensory exploration and early play. Each HABA Rainbow Rattle Grasping and Teething Toy can be identified by the product batch code in black on one of the natural wooden hemisphere pieces and the item number found on the back side of the backer card above the barcode.",
+  "URL": "https://cpsc.gov/Recalls/2026/HABA-USA-Recalls-Rainbow-Rattle-Grasping-and-Teething-Toys-Due-to-Risk-of-Serious-Injury-or-Death-from-Choking-and-Ingestion-Hazards",
+  "Title": "HABA USA Recalls Rainbow Rattle Grasping and Teething Toys Due to Risk of Serious Injury or Death from Choking and Ingestion Hazards",
+  "ConsumerContact": "Habermaass Corporation toll-free at 800-468-6873 from 9 a.m. to 4 p.m. ET Monday through Friday, email at recall@habausa.com or online at www.habausa.com/recalls or www.habausa.com and click \"Recalls\" in the footer at the bottom of the page for more information.",
+  "LastPublishDate": "2026-08-27T00:00:00",
+  "Products": [
+   {
+    "Name": "HABA Rainbow Rattle Grasping and Teething Toy",
+    "Description": "",
+    "Model": "",
+    "Type": "Toys",
+    "CategoryID": "1386",
+    "NumberOfUnits": "About 2,000"
+   }
+  ],
+  "Inconjunctions": [],
+  "Images": [
+   {
+    "URL": "https://www.cpsc.gov/s3fs-public/HABArainbow.png",
+    "Caption": "Recalled HABA Rainbow Rattle Grasping and Teething Toy"
+   }
+  ],
+  "Injuries": [
+   {
+    "Name": "The firm has received two reports of the knots on the elastic cord becoming untied. No injuries have been reported."
+   }
+  ],
+  "Manufacturers": [],
+  "Retailers": [
+   {
+    "Name": "Sold At:\nSpecialty stores nationwide and online at Amazon.com, Target.com, Bellalunatoys.com, Habausa.com and Nordstrom.com from December 2025 through July 2026 for about $13.",
+    "CompanyID": ""
+   }
+  ],
+  "Importers": [
+   {
+    "Name": "Habermaass Corporation, Inc. dba HABA USA, of Skaneateles, New York",
+    "CompanyID": ""
+   }
+  ],
+  "Distributors": [],
+  "SoldAtLabel": null,
+  "ManufacturerCountries": [
+   {
+    "Country": "China"
+   }
+  ],
+  "ProductUPCs": [],
+  "Hazards": [
+   {
+    "Name": "The glued knot on the elastic cord can become untied on the recalled product, allowing young children access to the small wooden and plastic pieces, posing a risk of serious injury or death from choking and ingestion hazards.",
+    "HazardType": "",
+    "HazardTypeID": ""
+   }
+  ],
+  "Remedies": [
+   {
+    "Name": "Consumers should stop using the rattle grasping and teething toy immediately, take it away from children and contact HABA USA to receive a full refund. Consumers will be asked to destroy the toy by cutting the elastic cord, taking a photo of it and uploading a photo of the destroyed toy with their name and address to recall@habausa.com. Consumers should then dispose of the destroyed product."
+   }
+  ],
+  "RemedyOptions": [
+   {
+    "Option": "Refund"
+   }
+  ]
+ },
+ "plush": {
+  "RecallID": 10584,
+  "RecallNumber": "26226",
+  "RecallDate": "2026-01-29T00:00:00",
+  "Description": "This recall involves a Giraffe Plush Toy with clip and a Llama Plush Toy with clip. The Giraffe with clip has a yellow body with a yellow claw clip. The legs of the giraffe are orange and blue with various colored paws. The ears are black and white animal print. The Giraffe measures about nine inches long. The Giraffe has \"HL699436 or HL731481\" printed on the white sewn-in label. The hang tag on the Giraffe has \"2553675\" printed on the front left corner. The Llama with clip has a white body with a green claw clip. The body has a mirror and orange triangle teether attached to the body. The legs of the Llama are orange and yellow with various colored paws. The Llama measures about 12 inches long. \"HL699436\" is printed on the white sewn-in label attached to the body. The hang tag on the plush has \"2553634\" printed on the front left corner.",
+  "URL": "https://www.cpsc.gov/Recalls/2026/Hobby-Lobby-Recalls-Giraffe-and-Llama-Plush-Toys-with-Clips-Due-to-Choking-Hazard",
+  "Title": "Hobby Lobby Recalls Giraffe and Llama Plush Toys with Clips Due to Choking Hazard",
+  "ConsumerContact": "Hobby Lobby Stores toll-free at 800-326-7931 from 9 a.m. to 6 p.m. ET Monday through Friday, email at customer.service@hobbylobby.com or online at www.hobbylobby.com/customer-service/recalls or www.hobbylobby.com and click on \"Recall\" tab at the bottom of the page for more information.",
+  "LastPublishDate": "2026-01-29T00:00:00",
+  "Products": [
+   {
+    "Name": "Giraffe Plush Toy with clip, Llama Plush Toy with clip",
+    "Description": "",
+    "Model": "",
+    "Type": "",
+    "CategoryID": "",
+    "NumberOfUnits": "About 21,230"
+   }
+  ],
+  "Inconjunctions": [],
+  "Images": [
+   {
+    "URL": "https://www.cpsc.gov/s3fs-public/HobbyLobbyPlush-1.png",
+    "Caption": "Recalled Giraffe Plush Toy w/Clip"
+   },
+   {
+    "URL": "https://www.cpsc.gov/s3fs-public/HobbyLobbyPlush-2.png",
+    "Caption": "Recalled Llama Plush Toy w/Clip"
+   }
+  ],
+  "Injuries": [
+   {
+    "Name": "The firm has received one report of the leg detaching from the body of the plush toy, allowing the small beads to detach from the leg. No injuries have been reported."
+   }
+  ],
+  "Manufacturers": [],
+  "Retailers": [
+   {
+    "Name": "Hobby Lobby Stores nationwide and online at hobbylobby.com from May 2025 through December 2025 for between $6 (Giraffe) and $8 (Llama).",
+    "CompanyID": ""
+   }
+  ],
+  "Importers": [
+   {
+    "Name": "Hobby Lobby Stores, Inc. of Oklahoma City, Oklahoma",
+    "CompanyID": ""
+   }
+  ],
+  "Distributors": [],
+  "SoldAtLabel": null,
+  "ManufacturerCountries": [
+   {
+    "Country": "China"
+   }
+  ],
+  "ProductUPCs": [],
+  "Hazards": [
+   {
+    "Name": "The legs of the plush toy can detach from the body allowing the release of small beads that are on the legs, posing a choking hazard to young children.",
+    "HazardType": "",
+    "HazardTypeID": ""
+   }
+  ],
+  "Remedies": [
+   {
+    "Name": "Consumers should immediately stop using the Giraffe Plush Toy with clip and the Llama Plush Toy with clip and return to the nearest Hobby Lobby Store for a full refund."
+   }
+  ],
+  "RemedyOptions": [
+   {
+    "Option": "Refund"
+   }
+  ]
+ },
+ "pajamas": {
+  "RecallID": 11065,
+  "RecallNumber": "27094",
+  "RecallDate": "2026-11-19T00:00:00",
+  "Description": "This recall involves Qpancy-branded matching pajama sets. They include children’s pajamas that consist of a long-sleeve, button-front top with a front pocket and shorts, and matching pajamas for dolls. The sets were sold in multicolored cat, pink bow, pink and white striped bow, and pink and white stripes, and in sizes 120 (4–5T) through 150 (10–11Y). The brand is printed on a neck label and the size on a sewn-in side-seam label.",
+  "URL": "https://cpsc.gov/Recalls/2027/Qpancy-Recalls-Childrens-Pajama-Sets-Due-to-Risk-of-Serious-Injury-or-Death-from-Burn-Hazard-Violate-Mandatory-Standards-for-Childrens-Sleepwear",
+  "Title": "Qpancy Recalls Children’s Pajama Sets Due to Risk of Serious Injury or Death from Burn Hazard; Violate Mandatory Standards for Children’s Sleepwear",
+  "ConsumerContact": "Qpancy by email at qpancyrecall@outlook.com",
+  "LastPublishDate": "2026-11-19T00:00:00",
+  "Products": [
+   {
+    "Name": "Qpancy Children’s Pajama Sets",
+    "Description": "",
+    "Model": "",
+    "Type": "Nightwear",
+    "CategoryID": "123",
+    "NumberOfUnits": "About 1,309"
+   }
+  ],
+  "Inconjunctions": [],
+  "Images": [
+   {
+    "URL": "https://www.cpsc.gov/s3fs-public/Qpancy1.png",
+    "Caption": "Recalled Qpancy Children's Pajama Sets – Multicolored Cat and Pink Bows"
+   },
+   {
+    "URL": "https://www.cpsc.gov/s3fs-public/Qpancy2.png",
+    "Caption": "Recalled Qpancy Children's Pajama Sets – Pink Stripes with Bows and Pink and White Stripes"
+   },
+   {
+    "URL": "https://www.cpsc.gov/s3fs-public/Qpancy3.png",
+    "Caption": "The size on a sewn-in side-seam label of the recalled Qpancy children's pajama sets"
+   }
+  ],
+  "Injuries": [
+   {
+    "Name": "None reported"
+   }
+  ],
+  "Manufacturers": [],
+  "Retailers": [
+   {
+    "Name": "Sold Online At:\nAmazon.com from March 2026 through August 2026 for about $20.",
+    "CompanyID": ""
+   },
+   {
+    "Name": "Shanghai Shengkailong Trading Co., Ltd., dba Qpancy, of China",
+    "CompanyID": ""
+   }
+  ],
+  "Importers": [],
+  "Distributors": [],
+  "SoldAtLabel": null,
+  "ManufacturerCountries": [
+   {
+    "Country": "China"
+   }
+  ],
+  "ProductUPCs": [],
+  "Hazards": [
+   {
+    "Name": "The recalled children’s pajama sets violate the mandatory safety standards for children’s sleepwear posing a risk of serious burn injuries.",
+    "HazardType": "",
+    "HazardTypeID": ""
+   }
+  ],
+  "Remedies": [
+   {
+    "Name": "Consumers should stop using the recalled pajama sets immediately and contact Qpancy for a full refund. Consumers will be asked to cut the pajama in half and send a photo of the destroyed pajamas to qpancyrecall@outlook.com. Consumers should then dispose of the destroyed product."
+   }
+  ],
+  "RemedyOptions": [
+   {
+    "Option": "Refund"
+   }
+  ]
+ }
+}

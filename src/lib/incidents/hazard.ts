@@ -1,3 +1,5 @@
+import { classifyToyHazard } from "./toys";
+
 export const hazardKinds = ["pathogen", "allergen", "foreign", "spoilage", "other"] as const;
 export type HazardKind = (typeof hazardKinds)[number];
 
@@ -84,6 +86,8 @@ function summaryAllergenText(summary: string) {
 /** Groups an official hazard statement into one plain-language tag. The tag never replaces the source wording. */
 export function classifyHazard({ title, hazard, pathogen, summary, superCategories }: { title: string; hazard?: string | null; pathogen?: string | null; summary?: string | null; superCategories?: readonly string[] }): HazardSummary {
   const text = `${pathogen ?? ""}\n${hazard ?? ""}\n${title}`;
+  // Toy hazards are physical and chemical; the food rules would read "plastic" or "choking" as a foreign body.
+  if (superCategories?.includes("Toys")) return classifyToyHazard({ title, hazard, summary });
   for (const [pattern, label] of pathogens) if (pattern.test(pathogen ?? "") || pattern.test(text)) return { kind: "pathogen", label };
 
   // Checked before allergens: these notices warn people allergic to the

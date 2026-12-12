@@ -11,8 +11,11 @@ export function warningSearchText(row: {
   searchText?: string;
   hazardText?: string | null;
   targets?: readonly { type: string; value: string }[];
+  superCategories?: readonly string[];
 }): string {
-  const products = row.targets?.filter((target) => target.type === "product" || target.type === "brand").map((target) => target.value) ?? [];
+  const toy = row.superCategories?.includes("Toys");
+  const products = row.targets?.filter(({ type }) => type === "product" || type === "brand" || type === "model"
+    || (toy && (type === "gtin" || type === "batch" || type === "lot"))).map((target) => target.value) ?? [];
   return normaliseText([row.title, ...row.stores, row.hazard.label, ...row.categories, row.searchText ?? "", row.hazardText ?? "", ...products].join(" "));
 }
 

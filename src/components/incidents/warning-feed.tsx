@@ -53,7 +53,6 @@ export async function WarningFeed({ params, region, path }: { params: WarningPar
       searchText: warningSearchText({ ...row, hazard: row.browseHazard ?? classifyHazard(row), hazardText: row.hazard }),
     }))
     : null);
-  // Drug enforcement reports cannot establish a current alert.
   const top = indexed ? indexed.top : (rows ? pickTopAlert(rows.filter((row) => row.superCategories.includes("Food"))) : undefined);
   const browseParams = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) if (typeof value === "string") browseParams.set(key, value);
@@ -63,18 +62,16 @@ export async function WarningFeed({ params, region, path }: { params: WarningPar
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12">
       <div className="min-w-0">
-        {top ? <TopAlert row={top} returnTo={returnTo} summary={indexed?.top?.summary ?? regional?.find((row) => row.id === top.id)?.summary} /> : null}
-        <NewsButton />
-        <div className="mt-6">
-          <WarningExplorer
-            rows={rows}
-            region={region}
-            path={path}
-            initialPage={initialPage}
-            initial={initial}
-            serverPage={indexed ?? undefined}
-          />
-        </div>
+        <WarningExplorer
+          topAlert={top ? <TopAlert row={top} returnTo={returnTo} summary={indexed?.top?.summary ?? regional?.find((row) => row.id === top.id)?.summary} /> : null}
+          newsButton={<NewsButton />}
+          rows={rows}
+          region={region}
+          path={path}
+          initialPage={initialPage}
+          initial={initial}
+          serverPage={indexed ?? undefined}
+        />
       </div>
       {/* On wide screens the news runs down beside the list, level with the top alert. On phones it follows the list. */}
       <aside id="news" className="min-w-0 scroll-mt-4">
