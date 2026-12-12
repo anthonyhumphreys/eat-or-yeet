@@ -462,6 +462,12 @@ export const upsertBatch = internalMutation({
     await ctx.db.preloadIndex("incidentImportState", "by_authority_sourceId", items.map(({ authority, sourceId }) => ({ authority, sourceId })));
     const states = await Promise.all(items.map(item => ctx.db.query("incidentImportState").withIndex("by_authority_sourceId", q => q.eq("authority", item.authority).eq("sourceId", item.sourceId)).unique()));
     await ctx.db.preloadIds(states.flatMap(state => state ? [state.matchDataId] : []));
+    // Re-observe an unchanged item only if its last import never completed.
+    // The retry index holds identifiers, so the usual path skips archive reads.
+    const ids = states.flatMap((state, index) => state && items[index].sourceRunId ? [state.incidentId] : []);
+    const retry = new Set(ids.length ? (await ctx.db.sql.prepare(
+      "SELECT incident FROM explore_retry WHERE incident IN (SELECT value FROM json_each(?))",
+    ).bind(JSON.stringify(ids)).all<{ incident: string }>()).results.map(row => row.incident) : []);
     const fingerprints = await Promise.all(items.map(incidentFingerprint));
     const needsArchive: ImportItem[] = [];
     for (const [index, item] of items.entries()) {
@@ -483,6 +489,9 @@ export const upsertBatch = internalMutation({
       const savedMatch = state ? await ctx.db.get("incidentMatchData", state.matchDataId) : null;
       const now = Date.now();
       if (verifiedUnchanged(state, savedMatch, item, fingerprint, now)) {
+        if (state && item.sourceRunId && retry.has(state.incidentId)) {
+          await ctx.db.patch(state.incidentId, { sourceRunId: item.sourceRunId, retrievedAt: item.retrievedAt });
+        }
         unchanged += 1;
         continue;
       }
@@ -494,8 +503,12 @@ export const upsertBatch = internalMutation({
       let incidentId;
       if (existing) {
         incidentId = existing._id;
-        if (sameIncidentContent(existing, item)) unchanged += 1;
-        else {
+        if (sameIncidentContent(existing, item)) {
+          if (item.sourceRunId && retry.has(existing._id)) {
+            await ctx.db.patch(existing._id, { sourceRunId: item.sourceRunId, retrievedAt: item.retrievedAt });
+          }
+          unchanged += 1;
+        } else {
           await ctx.db.patch(existing._id, item);
           updated += 1;
         }

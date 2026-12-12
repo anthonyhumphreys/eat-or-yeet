@@ -1,0 +1,34 @@
+import { browseSchema, type Filters } from "./model";
+
+export type Params = Record<string, string | string[] | undefined>;
+export function filters(params: Params): Filters {
+  const value = (key: string) => (typeof params[key] === "string" ? params[key] || undefined : undefined);
+  const parsed = browseSchema.safeParse({
+    q: value("q")?.trim().slice(0, 120),
+    country: value("country"),
+    source: value("source"),
+    from: value("from"),
+    to: value("to"),
+    role: value("role"),
+    entity: value("entity"),
+    revisions: value("revisions") === "1" ? true : undefined,
+    asOf: value("asOf"),
+    change: value("change"),
+    snapshot: value("snapshot") ? Number(value("snapshot")) : undefined,
+    changed: value("changed") === "1" ? true : undefined,
+    page: Number(value("page") ?? 1),
+  });
+  if (!parsed.success || (parsed.data.from && parsed.data.to && parsed.data.from > parsed.data.to))
+    throw new Error("Invalid Explore filters");
+  return parsed.data;
+}
+export function urlFor(path: string, values: Partial<Filters>) {
+  const params = new URLSearchParams();
+  for (const [k, v] of Object.entries(values)) {
+    if (v === undefined || v === false || v === "" || (k === "page" && v === 1)) continue;
+    params.set(k, v === true ? "1" : String(v));
+  }
+  return path + (params.size ? "?" + params.toString() : "");
+}
+export const numberParam = (value: Params[string]) =>
+  typeof value === "string" && /^[1-9]\d{0,14}$/.test(value) ? Number(value) : undefined;

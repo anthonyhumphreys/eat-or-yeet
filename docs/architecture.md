@@ -68,6 +68,18 @@ Toy recalls are browse-only. The Worker reads OPSS toy notices from the GOV.UK s
 
 Food checks read source health on every request. A missing, failed, incomplete or older-than-48-hour source blocks a negative result. Revision-keyed persistent pages and the five-minute prepared matcher cache reduce repeated reads without extending source freshness. Medical browsing uses separately qualified FDA drug reports and does not contribute to food-check eligibility.
 
+## Explore
+
+The research archive uses a separate country catalogue in `src/lib/explore/model.ts`. Its data never enters a pack check. Each source descriptor states the jurisdiction, publisher and scope. Rolling international feeds run through bounded HTTPS retrieval and source-specific parsers in `backend/lib/explore_feeds.ts`. The atlas counts references by publisher. It cannot establish where a product was sold or the prevalence of a hazard.
+
+Migration 0003 creates a D1 inbox for existing and incoming UK and US food records. A pending record points to the incident until a later update saves its prior content. Processing waits for successful completion. For an incomplete run, an indexed retry marker allows even a matching fingerprint to be re-observed in a later successful run. A separate job writes normalised public fields to the private `explore/` prefix in R2. The Worker commits observations and inbox acknowledgements in one D1 batch. The original importer retains responsibility for its raw inputs.
+
+Each source and reference pair has an append-only sequence. The input and normalised digests use SHA-256 over JSON with recursively sorted object keys and original array order. The domestic input is the source object. For international listings both digests cover the selected listing fields. An identical retry produces no new edition. Comparing to the immediate predecessor preserves a return to earlier wording. Missing listings never cause a withdrawal. The history starts at first capture. Source publication, catalogue update and observation dates remain distinct.
+
+The D1 insert trigger advances the latest pointer and replaces its searchable fields atomically. A field search follows a role and exact value. Product groups and date ranges stay in the evidence. The directory makes no inferences about ownership or common suppliers. The investigations in `src/lib/explore/studies.ts` keep claims, roles, dates, limits and source URLs together. Edit or split a documented link there through code review. The list, relationship view, timelines and evidence CSV all consume the same records.
+
+Next.js caches Explore reads for five minutes. Pagination and CSV exports carry the maximum included version ID to keep a result set reproducible. A date cut selects the last observation of each notice by the end of that UTC day before applying filters. The edit log includes superseded revisions. `/explore/list` serves a script-free HTML view, and historical investigations remain available if the Worker is unavailable. Geography in `src/app/explore/land.json` is simplified from the [public-domain Natural Earth country boundaries](https://www.naturalearthdata.com/downloads/110m-cultural-vectors/).
+
 ## Credentials and deployment boundaries
 
 Vercel server routes use `BACKEND_URL` and `BACKEND_SECRET`; browsers never call authenticated Worker operations directly. Operator access and the two upload tokens are separate capabilities. Notion OAuth credentials are encrypted before storage; the encryption key must agree between Vercel and the Worker. Managed reviews use D1/Queues, not the NAS.

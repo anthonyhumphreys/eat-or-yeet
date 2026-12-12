@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { getIncidentBySlug } from "@/db/queries";
+import { NoticeHistory } from "@/components/incidents/notice-history";
 import { IncidentTargets } from "@/components/incidents/incident-targets";
 import { RecallNews } from "@/components/news/recall-news";
 import { ShareButton } from "@/components/share-button";
@@ -99,6 +100,7 @@ export default async function IncidentPage({ params, searchParams }: { params: P
               </div>
               <IncidentTargets targets={incident.targets} />
             </section>
+            {checkable && <Suspense fallback={null}><NoticeHistory slug={slug} /></Suspense>}
             {hazardText && hazardText !== incident.summary ? (
               <section aria-labelledby="detail-heading">
                 <h2 id="detail-heading" className="text-xl font-black tracking-tight">More detail</h2>

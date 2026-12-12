@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowRight, TriangleAlert } from "lucide-react";
+import Link from "next/link";
 import { Suspense } from "react";
 
 import { RecallLink } from "./recall-link";
@@ -72,6 +73,7 @@ export async function WarningFeed({ params, region, path }: { params: WarningPar
           initial={initial}
           serverPage={indexed ?? undefined}
         />
+        <Link prefetch={false} href="/explore" className="mt-6 inline-flex min-h-11 items-center gap-2 font-bold text-link hover:underline">Explore food recalls worldwide <ArrowRight className="size-4" aria-hidden /></Link>
       </div>
       {/* On wide screens the news runs down beside the list, level with the top alert. On phones it follows the list. */}
       <aside id="news" className="min-w-0 scroll-mt-4">
