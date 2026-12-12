@@ -15,6 +15,7 @@ const eslintConfig = defineConfig([
     ".local-backups/**",
     "next-env.d.ts",
     "video/**",
+    "public/play/**",
   ]),
 ]);
 

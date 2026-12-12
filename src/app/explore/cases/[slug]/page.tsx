@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowUpRight, Download } from "lucide-react";
+import { ArrowUpRight, Download, Gamepad2 } from "lucide-react";
 import { byId } from "@/lib/explore/studies";
 import { countries, places, dateLabel } from "@/lib/explore/model";
 import { numberParam, type Params } from "@/lib/explore/params";
@@ -36,6 +36,9 @@ export default async function Investigation({ params, searchParams }: Props) {
             initial={step - 1}
           />
           <div className="ex-actions">
+            <a href={"/play?case=" + study.id}>
+              <Gamepad2 /> Play a fictional scenario
+            </a>
             <a href="#connections">See connections</a>
             <a href={"/explore/export?case=" + study.id} download>
               <Download /> Download evidence

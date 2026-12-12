@@ -24,6 +24,7 @@ node_modules
 /build
 /dist/
 /public/mcp-app/
+/public/play/
 
 # misc
 .DS_Store

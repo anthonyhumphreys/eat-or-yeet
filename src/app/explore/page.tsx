@@ -1,3 +1,4 @@
+import { Gamepad2 } from "lucide-react";
 import Link from "next/link";
 import { exploreBrowse } from "@/db/explore";
 import { byId, searchEvidence, studies } from "@/lib/explore/studies";
@@ -26,6 +27,9 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
       <div className="ex-actions">
         <a href={urlFor("/explore/list", effective)}>List only</a>
         <Link href="#cases">Browse investigations</Link>
+        <a href="/play">
+          <Gamepad2 /> Play The Butterfly Effect
+        </a>
       </div>
       <div className="ex-grid">
         <div>
