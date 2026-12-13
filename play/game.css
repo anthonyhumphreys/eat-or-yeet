@@ -535,13 +535,6 @@ b {
   font-weight: 550;
   font-size: 12px;
 }
-.decisions button:disabled {
-  background: #f4f4ef;
-  opacity: 0.73;
-}
-.decisions button:disabled small {
-  color: #334951;
-}
 details {
   font-size: 14px;
   margin-top: 14px;
@@ -677,7 +670,7 @@ footer {
     display: block;
   }
   .window {
-    height: clamp(265px, 58vw, 460px);
+    height: clamp(215px, 59vw, 460px);
   }
   .panel {
     max-height: none;
@@ -849,4 +842,229 @@ footer {
 }
 .drill p {
   font-size: 14px;
+}
+
+.primary.call {
+  background: var(--sun);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 800;
+}
+button.primary.call:hover:enabled {
+  background: #ffda81;
+}
+.panel .ticket {
+  padding: 10px 13px;
+  margin: 10px 0 14px;
+}
+.decisions button > span {
+  flex: 1;
+}
+.decisions button:first-child {
+  border-color: #8eb5a4;
+  background: #edf8ee;
+}
+.decisions button:hover:enabled {
+  border-color: var(--ink);
+}
+.decisions button > svg {
+  width: 23px;
+  height: 23px;
+}
+.decisions button b {
+  gap: 3px;
+}
+.goals {
+  display: flex;
+  justify-content: space-between;
+  gap: 3px;
+  padding-block: 12px;
+  border-block: 1px solid var(--line);
+  margin-top: 12px;
+}
+.goals span {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  color: var(--muted);
+  font-weight: 650;
+  font-size: 12px;
+}
+.goals svg.lucide {
+  width: 16px;
+}
+.goals .earned {
+  color: var(--ink);
+}
+.earned svg {
+  color: #ffbf2e;
+  stroke: #865a0e;
+}
+.progress,
+.result {
+  margin: 14px 0;
+  font-size: 14px;
+}
+.progress progress {
+  display: block;
+  width: 100%;
+  height: 11px;
+  accent-color: #008458;
+  margin-top: 4px;
+}
+.rematch {
+  align-items: stretch;
+}
+.rematch .primary {
+  margin-top: 0;
+}
+.drill h3 {
+  margin-top: 10px;
+}
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 9px 0 0;
+}
+.drill .sample {
+  display: grid;
+  justify-items: center;
+  background: #ffda77;
+  border-block: 4px double #152e3959;
+  padding: 9px 2px;
+  gap: 5px;
+  border-radius: 6px;
+  font-size: 12px;
+  box-shadow: 0 3px 0 #152e3920;
+}
+.drill .sample strong {
+  font-size: 21px;
+  letter-spacing: 0.04em;
+}
+.sample .barcode {
+  width: 50px;
+  height: 12px;
+  margin: 0;
+}
+.drill .label1 {
+  background: #ffac8c;
+}
+.drill .label2 {
+  background: #8ed4c1;
+}
+.drill .sample:disabled {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+.drill .sample:hover:enabled {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.drill .sample span:first-child {
+  font-family: Georgia, serif;
+  font-style: italic;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .earned svg,
+  .finding {
+    animation: pop 0.3s ease-out;
+  }
+  @keyframes pop {
+    from {
+      scale: 0.92;
+      opacity: 0.35;
+    }
+    to {
+      scale: 1;
+      opacity: 1;
+    }
+  }
+}
+@media (max-width: 880px) {
+  .morning .metrics {
+    display: none;
+  }
+  .clock {
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  .controls {
+    border-bottom: 0;
+  }
+  .panel {
+    margin-top: 10px;
+  }
+  .panel h2 {
+    margin: 8px 0;
+  }
+  .panel p {
+    margin: 9px 0;
+    font-size: 14px;
+  }
+  .panel .primary {
+    margin-top: 10px;
+  }
+  .panel .rematch .primary {
+    margin-top: 0;
+  }
+  .panel .ticket {
+    margin: 8px 0;
+  }
+  .metrics {
+    padding: 8px 0;
+    border-top: 1px solid var(--line);
+  }
+  .decisions button {
+    padding: 9px;
+    gap: 7px;
+  }
+  .decisions small {
+    margin: 2px 0;
+  }
+}
+@media (max-width: 420px) {
+  .heading {
+    padding: 10px 0;
+  }
+  .panel {
+    padding: 14px;
+  }
+  .goals span {
+    font-size: 11px;
+  }
+  .decisions button > svg {
+    display: none;
+  }
+  .clock {
+    top: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  .unmatched {
+    padding: 6px 9px;
+    font-size: 12px;
+  }
+  .drill {
+    padding: 11px;
+  }
+  .drill .text {
+    min-height: 35px;
+    margin: 4px 0 0;
+  }
+  .progress {
+    margin: 8px 0;
+  }
+  .metrics {
+    padding: 5px 0;
+  }
+  .view-buttons {
+    bottom: 5px;
+    right: 5px;
+  }
+  .metrics strong {
+    font-size: 20px;
+  }
 }

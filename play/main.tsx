@@ -17,7 +17,19 @@ import {
 import { Town } from "./Map";
 import { Archive, Sandbox } from "./modes";
 import { Inspector, Mission, Results } from "./panels";
-import { ALERT, END, amendment, clock, daily, decide, finish, fork, type Plan, type Action } from "./model";
+import {
+  ALERT,
+  END,
+  amendment,
+  clock,
+  daily,
+  decide,
+  finish,
+  fork,
+  nextIncident,
+  type Plan,
+  type Action,
+} from "./model";
 import { simulate, type Reply, type Run } from "./engine";
 import { launch, shareUrl, site } from "./scenarios";
 import { load, save } from "./save";
@@ -206,7 +218,7 @@ function App() {
     if (!run || (!playing && rewinding === null) || modal) return;
     let last = performance.now(),
       frame = 0;
-    const rate = review ? 20 : active ? 24 : 6;
+    const rate = review ? 20 : active ? Math.max(12, (finish(plan.config, active) - active.at) / 1.1) : 6;
     function tick(now: number) {
       const delta = Math.min(120, now - last) / 1000;
       last = now;
@@ -227,10 +239,11 @@ function App() {
     }
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [run, playing, speed, stopAt, review, active, modal, rewinding]);
+  }, [run, playing, speed, stopAt, review, active, modal, rewinding, plan.config]);
 
   function start(p: Plan, minute = 0) {
     clearLink();
+    window.scrollTo(0, 0);
     open(null);
     setPlan(p);
     setGhost(undefined);
@@ -328,7 +341,7 @@ function App() {
             Resume {saved.plan.config.product} · {clock(saved.time)}
           </button>
         )}
-        <div className="layout">
+        <div className={"layout" + (t < ALERT ? " morning" : "")}>
           <div className="board">
             <div className="window">
               <Town
@@ -457,9 +470,14 @@ function App() {
                 close={() => inspect(-1)}
               />
             ) : t === END ? (
-              <Results {...{ plan, run, old, again, ghost }} rewind={change} share={() => show("Share replay")} />
+              <Results
+                next={() => start(nextIncident(plan.config))}
+                {...{ plan, run, old, again, ghost }}
+                rewind={change}
+                share={() => show("Share replay")}
+              />
             ) : (
-              <Mission pause={pause} {...{ plan, t, act, skip, review }} change={() => change(t)} />
+              <Mission run={run} pause={pause} {...{ plan, t, act, skip, review }} change={() => change(t)} />
             )}
           </section>
         </div>
@@ -524,6 +542,10 @@ function App() {
               <p>
                 Every decision takes time. A hold intercepts stock. A notice helps people match packs already at home.
                 The home count includes those matches.
+              </p>
+              <p>
+                Earn a star for tracing deliveries and another for completing the hold and notice, including any
+                updates. Finish with at least 90 points and no unrelated holds for the third star.
               </p>
               <h3>Try another timeline</h3>
               <p>

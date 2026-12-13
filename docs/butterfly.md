@@ -4,6 +4,8 @@ Start at `/play`. The island opens at 08:00. Tap the factory for a cutaway, insp
 
 ![Island and response controls](images/butterfly.png)
 
+Earn one star by tracing deliveries and a second by completing the targeted hold, household notice and any updates. For the third, complete both objectives with at least 90 points and no unrelated holds. Change the first decision to compare your score or select **Next incident** to play another scenario in Sandbox.
+
 ## What the game teaches
 
 A production run can cross several labels. Pulling one brand can miss other packs from the same run and hold unrelated stock. The line log gives a clue, dispatch records identify the lots, and a matching exercise asks the player to apply those records. A shop hold affects unsold stock. A notice can reach people who already bought a pack. Some incidents have a second bulletin.

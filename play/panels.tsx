@@ -1,5 +1,19 @@
 import { useState } from "react";
-import { ArrowRight, Clock3, Check, PackageSearch, X, TriangleAlert } from "lucide-react";
+import {
+  ArrowRight,
+  Clock3,
+  Check,
+  PackageSearch,
+  X,
+  Star,
+  ScanSearch,
+  Truck,
+  PackageCheck,
+  Megaphone,
+  Warehouse,
+  Tags,
+  BellPlus,
+} from "lucide-react";
 import {
   amendment,
   batch,
@@ -13,7 +27,6 @@ import {
   incidents,
   labels,
   locations,
-  order,
   reason,
   report,
   type Action,
@@ -127,29 +140,39 @@ export function Inspector({
     </>
   );
 }
-function MatchLot({ plan, t, hold, cancel }: { plan: Plan; t: number; hold: () => void; cancel: () => void }) {
+function MatchLot({ plan, hold, cancel }: { plan: Plan; hold: () => void; cancel: () => void }) {
   const [miss, setMiss] = useState("");
   const c = plan.config,
     match = c.seed % 3;
   const cards = [0, 1, 2].map((i) => {
     const index = (i + 3 - match) % 3;
     const lot = index === 0 ? c.batches - 1 : c.batches + index;
-    return labels[index === 0 ? c.brands - 1 : 0] + " · " + batch(c, lot);
+    return { brand: index === 0 ? c.brands - 1 : 0, lot: batch(c, lot) };
   });
   return (
     <div className="drill">
-      <h3>Which pack belongs in the hold?</h3>
-      <p>
-        Find a lot in the original trace. A correct match starts the {duration(c, "hold")}-minute hold for all original
-        lots.
-      </p>
+      <span className="eyebrow">Lot check · {duration(c, "hold")} min</span>
+      <h3>Which pack should you hold?</h3>
+      {miss ? (
+        <p role="status">{miss} is outside the listed lots. Try another pack.</p>
+      ) : (
+        <p>Match a code below, even if the brand is different.</p>
+      )}
       <b>{scopeText(c, 0)}</b>
-      {cards.map((card, i) => (
-        <button key={card} disabled={!!reason(plan, t, "hold")} onClick={() => (i === match ? hold() : setMiss(card))}>
-          {card}
-        </button>
-      ))}
-      {miss && <p role="status">{miss} is outside the listed lots. Check the code even when the brand matches.</p>}
+      <div className="shelf">
+        {cards.map(({ brand, lot }, i) => (
+          <button
+            className={"sample label" + brand}
+            key={lot}
+            disabled={miss === lot}
+            onClick={() => (i === match ? hold() : setMiss(lot))}
+          >
+            <span>{labels[brand]}</span>
+            <strong>{lot}</strong>
+            <span aria-hidden className="barcode" />
+          </button>
+        ))}
+      </div>
       <button className="text" onClick={cancel}>
         Back to decisions
       </button>
@@ -157,8 +180,41 @@ function MatchLot({ plan, t, hold, cancel }: { plan: Plan; t: number; hold: () =
   );
 }
 
+const icons = {
+  line: ScanSearch,
+  dispatch: Truck,
+  hold: PackageCheck,
+  notice: Megaphone,
+  depot: Warehouse,
+  brand: Tags,
+  amend: BellPlus,
+};
+
+function Goals({ plan, run, t }: { plan: Plan; run: Run; t: number }) {
+  const actions = completed(plan, t);
+  const traced = actions.includes("dispatch");
+  const responded =
+    actions.includes("hold") &&
+    actions.includes("notice") &&
+    (plan.config.kind !== "extension" || actions.includes("amend"));
+  const f = run.frames[t];
+  const clean = t === END && responded && !f.extra && score(f, run.affected) >= 90;
+  const earned = [traced, responded, clean];
+  return (
+    <div className="goals" role="group" aria-label={earned.filter(Boolean).length + " of 3 stars"}>
+      {["Trace", "Respond", "90+ & precise"].map((label, i) => (
+        <span key={label} className={earned[i] ? "earned" : ""}>
+          <Star fill={earned[i] ? "currentColor" : "none"} />
+          {label}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 export function Mission({
   plan,
+  run,
   t,
   act,
   skip,
@@ -168,6 +224,7 @@ export function Mission({
 }: {
   pause: () => void;
   plan: Plan;
+  run: Run;
   t: number;
   act: (a: Action) => void;
   skip: (t: number) => void;
@@ -182,152 +239,197 @@ export function Mission({
   const study = archive.find((s) => s.id === plan.study);
   const edited = t >= amendmentTime;
   const future = plan.moves.some((m) => m.at > t);
-  const open = order.filter((a) => !complete.includes(a) && (a !== "amend" || edited));
+  const traced = complete.includes("dispatch"),
+    held = complete.includes("hold"),
+    issued = complete.includes("notice");
+  const pending = edited && !complete.includes("amend");
+  const awaiting = held && issued && Number.isFinite(amendmentTime) && !edited;
+  const responded = held && issued && !pending && !awaiting;
+  const f = run.frames[t];
+  const last = complete.at(-1);
 
   if (t < ALERT)
     return (
       <>
-        <span className="eyebrow">Chapter 01 · Before the call</span>
+        <span className="eyebrow">
+          {study ? "Archive · Fictional exercise" : (plan.mode === "sandbox" ? "Sandbox" : "Daily") + " · " + c.product}
+        </span>
         <h2>An ordinary morning</h2>
-        <p>
-          Ten thousand packs are moving through the island. Tap a building to look inside, or follow a delivery van.
-        </p>
-        <div className="brief">
-          <b>You’re running recall response.</b>
-          <p>
-            Trace the affected lots. Intercept packs before they sell and help households identify earlier purchases.
-            Avoid holding unrelated stock.
-          </p>
-        </div>
-        {study && <p>Fictional exercise inspired by “{study.title}”.</p>}
-        <button className="primary" onClick={() => skip(ALERT)}>
+        <p>10,000 packs. One recall. Find the affected packs without pulling the wrong ones.</p>
+        <button className="primary call" onClick={() => skip(ALERT)}>
           Take the call at 09:14 <ArrowRight />
         </button>
-        <p className="hint">The clock pauses at the first report. Take as long as you like to decide.</p>
+        <p className="hint">Or tap a pin to explore. The clock pauses for decisions.</p>
+        <Goals plan={plan} run={run} t={t} />
+        {study && <p>Inspired by “{study.title}”.</p>}
       </>
     );
+  if (matching && !reason(plan, t, "hold") && !review && !future)
+    return (
+      <MatchLot
+        plan={plan}
+        hold={() => {
+          match(false);
+          act("hold");
+        }}
+        cancel={() => match(false)}
+      />
+    );
+
+  // Offer the two decisions relevant to this stage first. Preserve other
+  // legal moves for players experimenting with alternative strategies.
+  const priority: Action[] = traced
+    ? ["hold", "notice", "amend"]
+    : complete.includes("line")
+      ? ["dispatch", "depot"]
+      : ["line", "brand"];
+  const available = priority.filter((a) => !reason(plan, t, a));
+  const alternatives = (["depot", "brand"] as const).filter(
+    (a) => !priority.includes(a) && !reason(plan, t, a) && !(a === "depot" && held),
+  );
+  const choice = (a: Action) => {
+    const Icon = icons[a];
+    return (
+      <button
+        key={a}
+        onClick={() => {
+          if (a === "hold") {
+            pause();
+            match(true);
+          } else act(a);
+        }}
+      >
+        <Icon />
+        <span>
+          {decisions[a][0]}
+          <small>{decisions[a][1]}</small>
+        </span>
+        <b>
+          <Clock3 />
+          {duration(c, a)}m
+        </b>
+      </button>
+    );
+  };
+  const message =
+    last === "brand"
+      ? f.held + " caught, but " + f.extra.toLocaleString("en-GB") + " unrelated packs held."
+      : last === "dispatch"
+        ? labels.slice(0, c.brands).join(" / ") + " · " + scopeText(c, 0)
+        : last === "hold" || last === "depot"
+          ? (last === "hold" ? "Lot matched. " : "") +
+            f.held.toLocaleString("en-GB") +
+            " intercepted. " +
+            (f.homes - f.found) +
+            " still unmatched at home."
+          : last
+            ? report(plan, last)
+            : "";
+  const heading = active
+    ? decisions[active.action][0]
+    : responded
+      ? "Response complete"
+      : awaiting
+        ? "A second call is due"
+        : pending && held && issued
+          ? "One more lot"
+          : !complete.length
+            ? incidents[c.kind].title
+            : !traced
+              ? "Follow the trail"
+              : held
+                ? "Reach the buyers"
+                : issued
+                  ? "Stop further sales"
+                  : "Which comes first?";
   return (
     <>
       <span className="eyebrow">
-        <TriangleAlert />
         {edited ? "Updated notice" : "Incident report"} · {clock(edited ? amendmentTime : ALERT)}
       </span>
-      <h2>{incidents[c.kind].title}</h2>
-      <div className="ticket">
-        <b>Sunfield · {c.product}</b>
-        <span>Reported lot {code(c)}</span>
-      </div>
-      {!complete.length && <p>{incidents[c.kind].brief}</p>}
-      {edited && (
-        <div className="notice">
+      <h2>{heading}</h2>
+      {!complete.length && !active && (
+        <div className="ticket">
           <b>
-            Lot {batch(c, c.batches)} added at {clock(amendmentTime)}.
-          </b>{" "}
-          Extend the original hold and notice to include it.
+            Sunfield · {c.product} · {code(c)}
+          </b>
         </div>
       )}
-      {complete.includes("dispatch") && (
-        <div className="brief">
-          <b>Traced · {scopeText(c, t)}</b>
-          <p>
-            {labels.slice(0, c.brands).join(" / ")} · {c.records ? "Digital" : "Paper"} records
-          </p>
+      {pending && (
+        <div className="notice">
+          New lot <b>{batch(c, c.batches)}</b>.{" "}
+          {held && issued ? "Include it in the hold and notice." : "Finish the original response first."}
         </div>
       )}
-      {complete.length > 0 && complete.at(-1) !== "dispatch" && (
-        <p className="finding">
+      {message && (
+        <p className="finding" role="status" key={last}>
           <Check />
-          {report(plan, complete[complete.length - 1])}
+          {message}
         </p>
+      )}
+      {traced && (!Number.isFinite(amendmentTime) || edited) && (
+        <div className="progress">
+          <div className="row">
+            <b>{(f.held + f.found).toLocaleString("en-GB")} located</b>
+            <span>of {run.affected.toLocaleString("en-GB")}</span>
+          </div>
+          <progress value={f.held + f.found} max={run.affected} />
+        </div>
       )}
       {active ? (
         <button className="primary" onClick={() => skip(finish(c, active))}>
-          {decisions[active.action][0]} · Jump to {clock(finish(c, active))}
+          Skip {finish(c, active) - t}m <ArrowRight />
         </button>
       ) : review || future ? (
-        <>
-          <p>This is a recorded timeline. Take over here to try a different decision.</p>
-          <button className="primary" onClick={change}>
-            Change the timeline <ArrowRight />
-          </button>
-        </>
+        <button className="primary" onClick={change}>
+          Change the timeline <ArrowRight />
+        </button>
       ) : (
         <>
-          {open.length > 0 && <h3>Choose your response</h3>}
-          {matching ? (
-            <MatchLot
-              plan={plan}
-              t={t}
-              hold={() => {
-                match(false);
-                act("hold");
-              }}
-              cancel={() => match(false)}
-            />
-          ) : (
-            <div className="decisions">
-              {open.map((a) => {
-                const why = reason(plan, t, a);
-                return (
-                  <button
-                    key={a}
-                    disabled={!!why}
-                    onClick={() => {
-                      if (a === "hold") {
-                        pause();
-                        match(true);
-                      } else act(a);
-                    }}
-                  >
-                    <span>
-                      {decisions[a][0]}
-                      <small>
-                        {why ||
-                          (a === "brand" && c.brands === 1
-                            ? "Fast. Includes every unrelated lot too."
-                            : decisions[a][1])}
-                      </small>
-                    </span>
-                    <b>
-                      <Clock3 />
-                      {duration(c, a)}m
-                    </b>
-                  </button>
-                );
-              })}
-            </div>
+          <div className="decisions">{available.map(choice)}</div>
+          {alternatives.length > 0 && !responded && !awaiting && (
+            <details>
+              <summary>Other options</summary>
+              <div className="decisions">{alternatives.map(choice)}</div>
+            </details>
           )}
         </>
       )}
-      {complete.length > 0 && (
-        <details>
-          <summary>Decision log · {complete.length}</summary>
-          {plan.moves
-            .filter((m) => finish(c, m) <= t)
-            .map((m) => (
-              <p key={m.action}>
-                <b>
-                  {clock(finish(c, m))} · {decisions[m.action][0]}
-                </b>
-                <br />
-                {report(plan, m.action)}
-              </p>
-            ))}
-        </details>
-      )}
       {Number.isFinite(amendmentTime) && !edited && (
-        <button className="text" onClick={() => skip(amendmentTime)}>
-          Wait for the next bulletin
+        <button className={awaiting ? "primary call" : "text"} onClick={() => skip(amendmentTime)}>
+          Wait for the next bulletin <ArrowRight />
         </button>
       )}
-      <button className="text" onClick={() => skip(END)}>
+      <button
+        className={
+          responded || (!active && !available.length && !awaiting && !future && !review) ? "primary call" : "text"
+        }
+        onClick={() => skip(END)}
+      >
         See the outcome at 16:00 <ArrowRight />
       </button>
+      <Goals {...{ plan, run, t }} />
+      <details>
+        <summary>{complete.length ? "Decision log · " + complete.length : "Read the report"}</summary>
+        <p>{incidents[c.kind].brief}</p>
+        {plan.moves
+          .filter((m) => finish(c, m) <= t)
+          .map((m) => (
+            <p key={m.action}>
+              <b>
+                {clock(finish(c, m))} · {decisions[m.action][0]}
+              </b>
+              <br />
+              {report(plan, m.action)}
+            </p>
+          ))}
+      </details>
     </>
   );
 }
 
 export function Results({
+  next,
   plan,
   run,
   old,
@@ -340,6 +442,7 @@ export function Results({
   run: Run;
   old?: Frame;
   ghost?: Run;
+  next: () => void;
   again: () => void;
   rewind: (t: number) => void;
   share: () => void;
@@ -354,18 +457,33 @@ export function Results({
     : -1;
   const pack = run.examples[index];
   const delta = old ? located - old.held - old.found : 0;
+  const points = score(f, run.affected);
+  const difference = old ? points - score(old, run.affected) : 0;
   return (
     <>
       <span className="eyebrow">End of shift · 16:00</span>
-      <h2>{Math.round((located / run.affected) * 100)}% located</h2>
+      <h2>{Math.round((located / run.affected) * 1000) / 10}% located</h2>
+      <Goals plan={plan} run={run} t={END} />
+      <div className="row result">
+        <b>Response score · {points} / 100</b>
+        {old && (
+          <strong>
+            {difference > 0 ? "+" : ""}
+            {difference} pts
+          </strong>
+        )}
+      </div>
+      <div className="pair rematch">
+        <button onClick={() => rewind(ALERT)}>Change the first decision</button>
+        <button className="primary call" onClick={next}>
+          Next incident <ArrowRight />
+        </button>
+      </div>
       <p>
         Of {run.affected.toLocaleString("en-GB")} affected packs, {f.held} were held and {f.found} matched at home.{" "}
         {missing} remain unaccounted for.
       </p>
-      <div className="brief">
-        <b>Response score · {score(f, run.affected)} / 100</b>
-        <p>Percentage located, less up to 30 points for holding unrelated stock. {f.extra} unrelated packs held.</p>
-      </div>
+      <p className="hint">{f.extra} unrelated packs held. Each 1,000 unrelated holds costs 3 points.</p>
       {old && (
         <div className="ghostnote">
           {delta === 0 ? "Same number located" : Math.abs(delta) + (delta > 0 ? " more" : " fewer") + " located"}{" "}
@@ -392,11 +510,15 @@ export function Results({
             ? "A shop hold cannot reach earlier purchases. Try issuing a notice sooner."
             : plan.config.kind === "extension" && !plan.moves.some((m) => m.action === "amend")
               ? "The second notice widened the trace. Try responding to the extra lot."
-              : "Try tracing deliveries at the first report. Compare which neighbourhoods still need a response."}
+              : !plan.moves.some((m) => m.action === "hold")
+                ? "Try a targeted hold before more packs reach homes."
+                : !plan.moves.some((m) => m.action === "notice")
+                  ? "Issue a notice so earlier buyers can check their packs."
+                  : points >= 90
+                    ? "Nicely traced. Try another incident, or rewind to see how much timing mattered."
+                    : "Can you beat your score by changing when you stop deliveries?"}
       </p>
-      <button className="primary" onClick={() => rewind(ALERT)}>
-        Change the first decision <ArrowRight />
-      </button>
+
       <div className="pair">
         <button onClick={() => rewind(END - 120)}>Rewind 2 hours</button>
         <button onClick={again}>Watch replay</button>

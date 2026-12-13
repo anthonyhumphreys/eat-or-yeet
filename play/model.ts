@@ -86,6 +86,23 @@ export function daily(date = new Date()): Plan {
     moves: [],
   };
 }
+export function nextIncident(c: Config): Plan {
+  const seed = 1 + (c.seed % 99999999);
+  const pick = random(Math.imul(seed, 2654435761));
+  return {
+    mode: "sandbox",
+    moves: [],
+    config: {
+      seed,
+      kind: kinds[(kinds.indexOf(c.kind) + 1) % kinds.length],
+      product: products[(products.indexOf(c.product) + 1 + pick(products.length - 1)) % products.length],
+      brands: 2 + pick(2),
+      batches: 2 + pick(4),
+      records: !c.records,
+      pace: 1 + pick(3),
+    },
+  };
+}
 export function amendment(c: Config) {
   return c.kind === "extension" ? 160 + (c.seed % 38) : Infinity;
 }
@@ -94,13 +111,13 @@ export const batch = (c: Config, run: number) => "B" + (11 + (c.seed % 78) + run
 export const plant = (c: Config) => 1 + (c.seed % 19);
 export const ingredient = (c: Config) => "G" + (1 + (c.seed % 49));
 export const decisions = {
-  line: ["Inspect the line log", "Identify which production records matter.", 15, 1],
-  dispatch: ["Trace deliveries", "Find other labels, stores and routes.", 25, 2],
-  brand: ["Hold Sunfield stock", "Fast. Includes unrelated lots and misses other labels.", 6, 3],
-  depot: ["Stop outbound loads", "Hold suspect stock still at the depot.", 9, 2],
-  hold: ["Hold traced packs", "Intercept traced packs in transit and in shops.", 17, 3],
-  notice: ["Issue a notice", "Send the traced details to shops and households.", 14, 6],
-  amend: ["Expand the response", "Apply the hold and notice to the newly named run.", 14, 2],
+  line: ["Inspect the line log", "Find out which packs share the fault.", 15, 1],
+  dispatch: ["Trace deliveries", "Reveal every label and lot in the run.", 25, 2],
+  brand: ["Hold Sunfield stock", "Fast, but holds every lot under one brand.", 6, 3],
+  depot: ["Stop outbound loads", "Catch packs before the next van leaves.", 9, 2],
+  hold: ["Hold traced packs", "Match the lot to stop sales and deliveries.", 17, 3],
+  notice: ["Issue a notice", "Help buyers check packs already at home.", 14, 6],
+  amend: ["Expand the response", "Include the extra lot in both actions.", 14, 2],
 } as const;
 export function duration(c: Config, a: Action) {
   return decisions[a][2] + (!c.records && (a === "dispatch" || a === "line") ? 17 : 0);

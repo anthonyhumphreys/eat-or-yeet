@@ -41,10 +41,15 @@ test("historical evidence, fictional lot matching, replay, takeover and local re
   await expect(dialog).toContainText("Historical record · 2");
   await expect(dialog.getByRole("link", { name: "Read the source" })).toHaveAttribute("href", /^https:\/\//);
   await button(page, "Play the fictional scenario").click();
+  await expect(button(page, /Take the call/)).toBeInViewport({ ratio: 1 });
   await button(page, /Take the call/).click();
+  await expect(page.locator(".decisions button")).toHaveCount(2);
+  await expect(button(page, /Hold Sunfield stock/)).toBeInViewport({ ratio: 1 });
   await button(page, /Inspect the line log/).click();
   await button(page, /^Trace deliveries/).click();
+  await expect(page.getByRole("group", { name: "1 of 3 stars" })).toBeVisible();
   await button(page, /Hold traced packs/).click();
+  await expect(page.locator(".shelf button")).toHaveCount(3);
   await page
     .locator(".drill")
     .getByRole("button", { name: /^Sunfield/ })
@@ -55,6 +60,7 @@ test("historical evidence, fictional lot matching, replay, takeover and local re
   await button(page, /Issue a notice/).click();
   await expect(page.locator(".panel")).toContainText("Updated notice · 10:54");
   await button(page, /Expand the response/).click();
+  await expect(page.getByRole("group", { name: "2 of 3 stars" })).toBeVisible();
   await button(page, /See the outcome/).click();
   await expect(page.locator(".panel")).toContainText("Response score");
   const outcome = await page.locator(".metrics").innerText();
@@ -75,6 +81,10 @@ test("historical evidence, fictional lot matching, replay, takeover and local re
   await page.reload();
   await button(page, /Resume Pancakes · 16:00/).click();
   await expect(page.locator(".panel")).toContainText("unrelated packs held");
+  await button(page, /Next incident/).click();
+  await expect(button(page, "Sandbox")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".clock")).toContainText("08:00");
+  await expect(page.getByRole("group", { name: "0 of 3 stars" })).toBeVisible();
 });
 
 test("blocked WebGL, worker and storage still allow play and sandbox changes", async ({ page }) => {

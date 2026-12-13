@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   ALERT,
+  nextIncident,
   END,
   amendment,
   daily,
@@ -32,6 +33,15 @@ function choose(plan: Plan, ...actions: Action[]) {
 }
 
 describe("The Butterfly Effect", () => {
+  it("each next shift changes the problem and can be replayed independently", () => {
+    const prior = choose(base, "line", "dispatch");
+    const next = nextIncident(prior.config);
+    expect(next.mode).toBe("sandbox");
+    expect(next.config.kind).not.toBe(prior.config.kind);
+    expect(next.config.product).not.toBe(prior.config.product);
+    expect(next.moves).toEqual([]);
+    expect(parseReplay(encode(next))).toEqual(next);
+  });
   it("changes the daily seed at UTC midnight and mixes incident types", () => {
     const day = daily(new Date("2026-08-31T23:59:59Z"));
     expect(day.config.seed).toBe(20260831);
