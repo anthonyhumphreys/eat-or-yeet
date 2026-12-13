@@ -53,6 +53,7 @@
   },
   "vars": {
     "SCHEDULED_SOURCE_REFRESH": "false",
+    "EXPLORE_REFRESH": "false",
     "PRODUCT_CATEGORY_LOOKUPS": "false",
     "FSIS_FETCH_MODE": "snapshot",
     "ALLOW_DEMO_DATA": "true",
@@ -109,6 +110,7 @@
       },
       "vars": {
         "SCHEDULED_SOURCE_REFRESH": "false",
+        "EXPLORE_REFRESH": "false",
         "PRODUCT_CATEGORY_LOOKUPS": "false",
         "FSIS_FETCH_MODE": "snapshot",
         "ALLOW_DEMO_DATA": "false",
@@ -176,6 +178,7 @@
       },
       "vars": {
         "SCHEDULED_SOURCE_REFRESH": "true",
+        "EXPLORE_REFRESH": "true",
         "PRODUCT_CATEGORY_LOOKUPS": "true",
         "FSIS_FETCH_MODE": "snapshot",
         "ALLOW_DEMO_DATA": "false",

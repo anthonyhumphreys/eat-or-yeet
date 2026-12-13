@@ -4,6 +4,16 @@ Sponsored by [Firecrawl](https://www.firecrawl.dev/). Thank you for supporting E
 
 A mobile-first packaged-food recall checker. Scan a barcode or enter label details, then compare them with official UK and US warnings. The app uses deterministic matching, with no AI or photo uploads. See [ADR 0001](docs/adr/0001-remove-ai.md).
 
+## Explore food notices
+
+Open `/explore` to replay notices by month and publishing country, trace products and establishments, or compare editions of a single notice. Try `/explore/cases/cucumbers?step=5` to follow an addition to the Canadian warning. Each investigation links to primary documents. The [archive commands](docs/cloudflare-deployment.md#explore-archive) populate local or hosted environments.
+
+Explore has its own coverage and source health page. International data and historical editions stay outside UK and US pack checks. Importing, searching, replay and comparison use deterministic code.
+
+## The Butterfly Effect
+
+Open `/play` from Explore to run a fictional food recall on a miniature island. Try the daily shift, open an investigation in Archives or design a scenario in Sandbox. Inspect a delivery, make a decision and rewind to compare the same packs under a different response. The [game guide](docs/butterfly.md) covers the rules, privacy, tests and static builds.
+
 ## Result language
 
 - **YEET**: a confirmed or probable warning match. Follow the linked official advice.

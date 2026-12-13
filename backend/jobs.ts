@@ -40,6 +40,12 @@ export async function scheduleCron(env: CloudflareBindings, cron: string, schedu
     "23 5 * * *": internal.notion.cleanupScheduled,
     "41 * * * *": internal.products.lookupProductCategories,
   };
+  if (env.EXPLORE_REFRESH === "true" && cron === "41 * * * *") {
+    const daily = new Date(scheduledTime).getUTCHours() === 7;
+    const operation = daily ? internal.explore.refreshAll : internal.explore.refresh;
+    await env.DB.prepare("INSERT OR IGNORE INTO job_outbox(id, operation, args, due_at) VALUES (?, ?, '{}', ?)")
+      .bind(`explore:${scheduledTime}`, operation.name, scheduledTime).run();
+  }
   const ref = refs[cron as keyof typeof refs];
   if (ref) await env.DB.prepare("INSERT OR IGNORE INTO job_outbox(id, operation, args, due_at) VALUES (?, ?, '{}', ?)").bind(`cron:${cron}:${scheduledTime}`, ref.name, scheduledTime).run();
   await publishDueJobs(env);

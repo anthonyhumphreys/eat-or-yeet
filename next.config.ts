@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   outputFileTracingIncludes: { "/mcp": ["./public/mcp-app/result-v2.html"] },
+  async rewrites() {
+    return [{ source: "/play", destination: "/play/index.html" }];
+  },
   async headers() {
     return [
       {

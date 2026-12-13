@@ -17,6 +17,7 @@ export function SiteHeader() {
         </Link>
         <nav className="flex shrink-0 items-center gap-1" aria-label="Main navigation">
           <Link className={`${navLink} hidden md:inline-flex`} href="/">Recalls</Link>
+          <Link className={`${navLink} hidden lg:inline-flex`} prefetch={false} href="/explore">Explore</Link>
           <Link className={`${navLink} inline-flex`} href="/integrations" title="Integrations">
             <Puzzle className="size-4 md:hidden" aria-hidden />
             <span className="sr-only md:not-sr-only">Integrations</span>
