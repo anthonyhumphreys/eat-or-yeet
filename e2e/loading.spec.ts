@@ -32,12 +32,12 @@ test("a slow check explains the wait and changing country cancels its stale resu
   await page.goto("/search?mode=details");
   await page.getByLabel("Product name").fill("My pack");
   try {
-    await page.getByRole("button", { name: "Check published warnings", exact: true }).click();
+    await page.getByRole("button", { name: "Search recalls", exact: true }).click();
     await started;
     await expect(page.getByRole("status").filter({ hasText: "Comparing your pack details" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Checking published warnings…", exact: true })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Searching recalls…", exact: true })).toBeDisabled();
     await page.getByRole("combobox", { name: "Warning location", exact: true }).selectOption("US");
-    await expect(page.getByRole("button", { name: "Check published warnings", exact: true })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "Search recalls", exact: true })).toBeEnabled();
     await expect(page.getByLabel("Product name")).toHaveValue("My pack");
   } finally {
     release();
@@ -45,17 +45,17 @@ test("a slow check explains the wait and changing country cancels its stale resu
   await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
   await page.getByRole("combobox", { name: "Warning location", exact: true }).selectOption("UK");
   await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Check published warnings", exact: true })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Search recalls", exact: true })).toBeEnabled();
 });
 
 test("an upstream HTML error gives a useful retry message and preserves entered details", async ({ page }) => {
   await page.route("**/api/check", (route) => route.fulfill({ status: 502, contentType: "text/html", body: "<h1>Bad gateway</h1>" }));
   await page.goto("/search?mode=details");
   await page.getByLabel("Product name").fill("My pack");
-  await page.getByRole("button", { name: "Check published warnings", exact: true }).click();
+  await page.getByRole("button", { name: "Search recalls", exact: true }).click();
   await expect(page.getByRole("main").getByRole("alert")).toHaveText("The check service is unavailable. Try again shortly.");
   await expect(page.getByLabel("Product name")).toHaveValue("My pack");
-  await expect(page.getByRole("button", { name: "Check published warnings", exact: true })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Search recalls", exact: true })).toBeEnabled();
 });
 
 test("a stalled check times out with entered details ready for retry", async ({ page }) => {
@@ -69,11 +69,11 @@ test("a stalled check times out with entered details ready for retry", async ({ 
   await page.goto("/search?mode=details");
   await page.getByLabel("Product name").fill("My pack");
   try {
-    await page.getByRole("button", { name: "Check published warnings", exact: true }).click();
+    await page.getByRole("button", { name: "Search recalls", exact: true }).click();
     await expect(page.getByLabel("Product name")).toBeDisabled();
     await expect(page.getByRole("main").getByRole("alert")).toHaveText("The check took too long. Your details are still here; try again.", { timeout: 25_000 });
     await expect(page.getByLabel("Product name")).toHaveValue("My pack");
-    await expect(page.getByRole("button", { name: "Check published warnings", exact: true })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "Search recalls", exact: true })).toBeEnabled();
   } finally {
     release();
   }

@@ -20,7 +20,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<War
         </p>
       </section>
       <Suspense key={region} fallback={<WarningFeedSkeleton />}>
-        <WarningFeed params={params} region={region} path="/" />
+        <WarningFeed params={params} region={region} />
       </Suspense>
     </div>
   );

@@ -76,10 +76,10 @@ test("failed filtering retains results and retry can reach a true empty result",
   await page.getByRole("searchbox").fill("zzzznorecallmatch");
   await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
   await expect(rows).toHaveCount(40);
-  await expect(page.getByText("No recall reports match.")).toHaveCount(0);
+  await expect(page.getByText("No recalls match.")).toHaveCount(0);
   await page.unroute("**/api/warnings?*");
   await page.getByRole("button", { name: "Retry", exact: true }).click();
-  await expect(page.getByRole("main").getByText("No recall reports match.")).toBeVisible();
+  await expect(page.getByRole("main").getByText("No recalls match.")).toBeVisible();
   await expect(rows).toHaveCount(0);
 });
 

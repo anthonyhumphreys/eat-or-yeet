@@ -21,6 +21,8 @@ test("replay, deep links, publication months and downloadable evidence", async (
     .getByRole("link", { name: /From cucumbers to sushi/ })
     .first()
     .click();
+  // The archive and the investigation both have a Timeline slider.
+  await expect(page.getByRole("heading", { level: 1, name: "From cucumbers to sushi" })).toBeVisible();
   await page.getByRole("slider", { name: "Timeline" }).press("Home");
   for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(page).toHaveURL(/step=5/);

@@ -4,7 +4,7 @@ const listHeading = (page: Page, region: "UK" | "US") => page.getByRole("heading
 const location = (page: Page) => page.getByRole("combobox", { name: "Warning location", exact: true });
 const chooseRegion = (page: Page, label: "United Kingdom" | "United States") => location(page).selectOption({ label });
 const searchBox = (page: Page) => page.getByRole("searchbox", { name: /^Search (UK|US) recalls$/ });
-const checkLink = (page: Page) => page.getByRole("link", { name: "Check a product", exact: true });
+const searchLink = (page: Page) => page.getByRole("link", { name: "Search", exact: true });
 const foodTab = (page: Page, name: string) => page.getByRole("group", { name: "Filter by category" }).getByRole("link", { name: new RegExp(`^${name}`) });
 
 // First-visit country questions are covered in region.spec.ts; these tests start with a saved choice.
@@ -12,14 +12,17 @@ test.beforeEach(async ({ context, baseURL }) => {
   await context.addCookies([{ name: "eat-or-yeet-region", value: "UK", url: baseURL! }]);
 });
 
-test("home leads with recalls and one way to check a product", async ({ page }) => {
+test("home leads with recalls and offers product search", async ({ page }) => {
   const consoleErrors: string[] = [];
   page.on("console", (message) => { if (message.type() === "error") consoleErrors.push(message.text()); });
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "UK recalls", level: 1 })).toBeVisible();
-  await expect(checkLink(page)).toBeVisible();
-  await expect(checkLink(page)).toHaveAttribute("href", "/search");
-  await expect(page.getByRole("search")).toHaveCount(0);
+  await expect(searchLink(page)).toBeVisible();
+  await expect(searchLink(page)).toHaveAttribute("href", "/search");
+  await expect(searchBox(page)).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("link", { name: "Explore" })).toBeVisible();
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: "Integrations" })).toBeVisible();
+  await expect(page.getByRole("contentinfo").getByRole("button", { name: "Toggle colour theme" })).toBeVisible();
   await expect(listHeading(page, "UK")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await expect(page.getByRole("link", { name: "Skip to main content" })).toBeAttached();
@@ -40,6 +43,7 @@ test("news finishes loading and stays visible through filtering and country chan
   const news = page.locator("#news");
   await expect(news.getByRole("heading", { name: "In the news", exact: true })).toBeVisible();
   await expect(news.getByRole("status")).toHaveCount(0);
+  await page.getByRole("button", { name: "Filters" }).click();
   await page.getByRole("group", { name: "Filter by category" }).getByRole("link").nth(1).click();
   await expect(page).toHaveURL(/category=/);
   await expect(news.getByRole("heading", { name: "In the news", exact: true })).toBeVisible();
@@ -60,14 +64,14 @@ test("location persists across reloads, warning browsing, and manual checks", as
   await page.reload();
   await expect(location(page)).toHaveValue("US");
   await page.goto("/search?mode=details");
-  await expect(page.getByText("Checking against current")).toContainText("United States");
+  await expect(page.getByText("Search current")).toContainText("United States");
   let checkedRegion: string | undefined;
   await page.route("**/api/check", async (route) => {
     checkedRegion = route.request().postDataJSON().region;
     await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "Test response" }) });
   });
   await page.getByLabel("Product name").fill("Example food");
-  await page.getByRole("button", { name: "Check published warnings" }).click();
+  await page.getByRole("button", { name: "Search recalls" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "Test response" })).toBeVisible();
   expect(checkedRegion).toBe("US");
 });
@@ -99,9 +103,9 @@ test("changing country on manual entry does not reload server data", async ({ pa
   const serverRequests: string[] = [];
   page.on("request", (request) => { if (request.headers().rsc === "1" && new URL(request.url()).pathname === "/search" && request.headers()["next-router-prefetch"] !== "1") serverRequests.push(request.url()); });
   await chooseRegion(page, "United States");
-  await expect(page.getByText("Checking against current")).toContainText("United States");
+  await expect(page.getByText("Search current")).toContainText("United States");
   await chooseRegion(page, "United Kingdom");
-  await expect(page.getByText("Checking against current")).toContainText("United Kingdom");
+  await expect(page.getByText("Search current")).toContainText("United Kingdom");
   expect(serverRequests).toEqual([]);
 });
 
@@ -118,6 +122,7 @@ test("warning search stays responsive, keeps a shareable URL and preserves the l
   await page.keyboard.type("chocolate");
   await expect(page.getByRole("heading", { name: /recalls? found$/ })).toBeVisible();
   await expect(page).toHaveURL(/region=US.*q=chocolate/);
+  await page.getByRole("button", { name: "Filters" }).click();
   await foodTab(page, "Snacks & sweets").click();
   await expect(page).toHaveURL(/category=Snacks/);
   await expect(location(page)).toHaveValue("US");
@@ -127,14 +132,14 @@ test("warning search stays responsive, keeps a shareable URL and preserves the l
   await expect(foodTab(page, "Snacks & sweets")).toHaveAttribute("aria-current", "true");
   await page.getByRole("button", { name: "Clear all" }).click();
   await expect(listHeading(page, "US")).toBeVisible({ timeout: 15_000 });
-  await checkLink(page).click();
-  await expect(page.getByText("Checking against current")).toContainText("United States");
+  await searchLink(page).click();
+  await expect(page.getByText("Search current")).toContainText("United States");
   expect(errors).toEqual([]);
 });
 
 test("manual entry exposes barcode and label detail fields", async ({ page }) => {
   await page.goto("/search");
-  await expect(page.getByRole("heading", { name: "Type it in" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Search food recalls" })).toBeVisible();
   await expect(page.getByLabel("Barcode number")).toBeVisible();
   await page.getByRole("button", { name: "Label details" }).click();
   await expect(page.getByLabel("Batch code")).toBeVisible();
@@ -145,7 +150,7 @@ test("manual entry exposes barcode and label detail fields", async ({ page }) =>
 test("manual barcode validation accepts only supported GTIN lengths with a check digit", async ({ page }) => {
   await page.goto("/search");
   const barcode = page.getByLabel("Barcode number");
-  const check = page.getByRole("button", { name: "Check published warnings" });
+  const check = page.getByRole("button", { name: "Search recalls" });
   await barcode.fill("123");
   await expect(check).toBeDisabled();
   await expect(page.getByText("3 digits so far. Most packs have 13.")).toBeVisible();
@@ -203,7 +208,7 @@ test("manual label details produce a qualified published-warning result", async 
 
   await page.goto("/search?mode=details");
   await page.getByLabel("Product name").fill("Bake Haus Cake & Custard");
-  await page.getByRole("button", { name: "Check published warnings" }).click();
+  await page.getByRole("button", { name: "Search recalls" }).click();
   await expect(page.getByRole("heading", { name: "No matching warning found" })).toBeFocused();
   await expect(page.getByRole("heading", { name: "EAT", exact: true })).toHaveCount(0);
   await expect(page.getByText("This checks published warnings, not whether food is safe to eat.").first()).toBeVisible();
@@ -227,7 +232,9 @@ test("camera denial keeps manual barcode entry available", async ({ page }) => {
       },
     });
   });
-  await page.goto("/scan");
+  await page.goto("/search");
+  await page.getByRole("link", { name: "Scan barcode" }).click();
+  await expect(page).toHaveURL(/search\?mode=scan&region=UK/);
   await expect(page.getByLabel("Or type the number")).toBeVisible();
   await expect(page.getByRole("button", { name: "No barcode? Use label details" })).toBeVisible();
   await expect(page.getByText("Starting the camera…")).toBeVisible();
@@ -248,11 +255,12 @@ test("warning browsing works with reduced motion and without view transition sup
   await page.goto("/incidents?region=UK");
   await chooseRegion(page, "United States");
   await expect(listHeading(page, "US")).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("button", { name: "Filters" }).click();
   const category = page.getByRole("group", { name: "Filter by category" }).getByRole("link").nth(1);
   await category.click();
   await expect(category).toHaveAttribute("aria-current", "true");
   await searchBox(page).fill("no such food warning");
-  await expect(page.getByText("No recall reports match.")).toBeVisible();
+  await expect(page.getByText("No recalls match.")).toBeVisible();
   await page.getByRole("button", { name: "Remove “no such food warning”" }).click();
   await expect(page.getByRole("heading", { name: /recalls? found$/ })).toBeVisible();
   await expect(category).toHaveAttribute("aria-current", "true");
@@ -265,6 +273,6 @@ test("small screens keep the navigation and warnings inside the viewport", async
   await page.goto("/?region=UK");
   await expect(listHeading(page, "UK")).toBeVisible();
   await expect(location(page)).toBeVisible();
-  await expect(checkLink(page)).toBeVisible();
+  await expect(searchLink(page)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

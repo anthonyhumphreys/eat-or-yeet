@@ -37,7 +37,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
         <div style={{ marginTop: 18, fontSize: 26, color: "#514f47" }}>{details}</div>
         {verdict === "EAT" ? <div style={{ marginTop: 14, fontSize: 23, color: "#514f47" }}>This checks published warnings, not whether food is safe to eat.</div> : null}
       </div>
-      <div style={{ display: "flex", fontSize: 24 }}>Check published warnings at Eat or Yeet</div>
+      <div style={{ display: "flex", fontSize: 24 }}>Search food recalls at Eat or Yeet</div>
     </div>, size,
   );
 }
