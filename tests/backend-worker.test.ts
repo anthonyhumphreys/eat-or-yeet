@@ -97,7 +97,7 @@ describe("Cloudflare Worker with native D1 and R2", () => {
     const incident = {
       ...record,
       title: "COOK recalls " + name + " because of undeclared celery",
-      targets: [{ type: "product", value: name, valueNormalized: name.toLowerCase() }],
+      targets: [{ type: "product", value: name, valueNormalized: name.toLowerCase(), matchType: "exact", weight: 1, confidence: 1 }],
       originalSourceData: {}, retrievedAt: Date.now(), isDemo: false, slug, sourceId: slug,
     };
     expect((await rpc("incidents.upsertBatch", { items: [incident] }, admin, "/admin/rpc")).status).toBe(200);
