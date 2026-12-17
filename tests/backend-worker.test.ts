@@ -86,6 +86,28 @@ describe("Cloudflare Worker with native D1 and R2", () => {
     await rpc("incidents.upsertBatch",{items:[{...record,originalSourceData:{},retrievedAt:Date.now(),isDemo:false,status:"resolved",slug:"native-browse-fixture",sourceId:"native-browse-fixture"}]},admin,"/admin/rpc");
   });
 
+  it("filters wine-based Bolognese sauce under Pantry, not Drinks", async () => {
+    await rpc("seed.demo", { secret }, admin, "/admin/rpc");
+    const response = await rpc("incidents.getBySlug", { slug: "demo-northstar-peanut-bites", includeDemo: true });
+    const { result } = await response.json() as { result: Record<string, unknown> };
+    const { _id, _creationTime, superCategories: _categories, ...record } = result;
+    void _id; void _creationTime; void _categories;
+    const slug = "native-browse-bolognese-fixture";
+    const name = "Beef & Red Wine Bolognese Sauce";
+    const incident = {
+      ...record,
+      title: "COOK recalls " + name + " because of undeclared celery",
+      targets: [{ type: "product", value: name, valueNormalized: name.toLowerCase(), matchType: "exact", weight: 1, confidence: 1 }],
+      originalSourceData: {}, retrievedAt: Date.now(), isDemo: false, slug, sourceId: slug,
+    };
+    expect((await rpc("incidents.upsertBatch", { items: [incident] }, admin, "/admin/rpc")).status).toBe(200);
+    for (const [category, total] of [["Pantry", 1], ["Drinks", 0]] as const) {
+      const page = await rpc("browse.list", { region: "UK", filters: { q: "bolognese", category } });
+      expect(page.status).toBe(200);
+      expect(await page.json()).toMatchObject({ result: { total, rows: total ? [{ slug }] : [] } });
+    }
+  });
+
   it("restricts operator operations and rejects undeclared or prototype operation names", async () => {
     expect((await rpc("incidents.getDatasetVersion", {}, "wrong")).status).toBe(401);
     expect((await rpc("seed.demo", { secret })).status).toBe(403);
