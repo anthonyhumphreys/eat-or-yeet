@@ -159,7 +159,10 @@ function genericFoodType(name: string): FoodCategory | null {
   const text = withoutFlavours(name);
   // A protein served with a starch is a meal: "Chicken Pasanda & Nutty Pilau Rice".
   if (protein.test(text) && starch.test(text)) return "Prepared foods";
-  return categoryRules.find(([, pattern]) => pattern.test(text))?.[0] ?? null;
+  const category = categoryRules.find(([, pattern]) => pattern.test(text))?.[0] ?? null;
+  // A name ending in "sauce" denotes the product, not a drink ingredient.
+  if (category === "Drinks" && /\bsauces?\s*$/i.test(text)) return "Pantry";
+  return category;
 }
 
 function isBabyFood(name: string): boolean {
