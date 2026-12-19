@@ -16,7 +16,7 @@ import { emptyObservation } from "@/lib/domain/observation";
 import type { ProductObservation } from "@/lib/domain/schemas";
 
 const VerdictView = dynamic(() => import("@/components/verdict/verdict-view").then((module) => module.VerdictView), {
-  loading: () => <CheckProgress message="Opening your warning check…" />,
+  loading: () => <CheckProgress message="Opening your search result…" />,
 });
 const ObservationForm = dynamic(() => import("@/components/scanner/observation-form").then((module) => module.ObservationForm), {
   loading: () => <p role="status" className="min-h-72 py-6 text-sm text-muted-foreground">Opening label details…</p>,
@@ -63,13 +63,13 @@ export function ScanFlow() {
     <div>
       {step === "barcode" ? (
         <section aria-labelledby="scan-heading">
-          <h1 id="scan-heading" className="text-[2rem] font-black leading-[1.05] tracking-[-0.035em] sm:text-5xl">Scan a barcode</h1>
-          <p className="mb-5 mt-3 max-w-xl text-base leading-7 text-muted-foreground">Checking against current <span className="font-semibold text-foreground">{regionNames[region]}</span> warnings.</p>
+          <h1 id="scan-heading" className="text-[2rem] font-black leading-[1.05] tracking-[-0.035em] sm:text-5xl">Scan barcode</h1>
+          <p className="mb-5 mt-3 max-w-xl text-base leading-7 text-muted-foreground">Search current <span className="font-semibold text-foreground">{regionNames[region]}</span> food recalls.</p>
           {needsRegionChoice ? <p role="status" className="rounded-xl bg-muted p-4 text-sm leading-6">Choose your country to start scanning.</p> : <BarcodeCamera onDetected={onDetected} />}
           <form className="mt-8 border-t pt-6" onSubmit={(event) => { event.preventDefault(); if (typedValid && !needsRegionChoice) onDetected(barcodeStatus(typed).digits); }}>
             <BarcodeField id="typed-barcode" label="Or type the number" value={typed} onChange={setTyped} />
             <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
-              <Button type="submit" variant="solid" size="lg" disabled={!typedValid || needsRegionChoice} className="min-h-12 rounded-full px-6 font-bold">Check published warnings</Button>
+              <Button type="submit" variant="solid" size="lg" disabled={!typedValid || needsRegionChoice} className="min-h-12 rounded-full px-6 font-bold">Search recalls</Button>
               <button type="button" className="inline-flex min-h-11 items-center rounded-sm text-sm font-semibold underline underline-offset-4 hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50" onClick={() => { resetCheck(); setObservation(emptyObservation()); setStep("details"); }}>
                 No barcode? Use label details
               </button>
@@ -88,13 +88,12 @@ export function ScanFlow() {
           <ObservationForm
             observation={observation}
             onSubmit={(found) => void check(found)}
-            submitLabel="Check published warnings"
           />
         </section>
       ) : null}
       {step === "error" ? (
         <section aria-labelledby="error-heading">
-          <h1 id="error-heading" ref={stepHeadingRef} tabIndex={-1} className="text-[2rem] font-black leading-[1.05] tracking-[-0.035em] focus-visible:outline-none sm:text-5xl">Couldn&apos;t complete this check</h1>
+          <h1 id="error-heading" ref={stepHeadingRef} tabIndex={-1} className="text-[2rem] font-black leading-[1.05] tracking-[-0.035em] focus-visible:outline-none sm:text-5xl">Couldn&apos;t complete this search</h1>
           <p className="mt-3 text-base leading-7 text-muted-foreground">Try again, or add details from the label.</p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Button type="button" variant="solid" size="lg" className="min-h-12 rounded-full font-bold" onClick={() => void check(observation)}>Try again</Button>

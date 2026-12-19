@@ -62,7 +62,7 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
     <div className="page-shell grid flex-1 place-items-center py-10 sm:py-14">
       <div className="w-full max-w-2xl">
         <section className={`rounded-xl p-6 sm:p-9 ${className}`} aria-labelledby="share-heading">
-          <div className="flex items-center justify-between gap-4 font-bold"><span>Eat or Yeet · warning check</span><Icon className="size-7" aria-hidden /></div>
+          <div className="flex items-center justify-between gap-4 font-bold"><span>Eat or Yeet · search result</span><Icon className="size-7" aria-hidden /></div>
           <h1 id="share-heading" className="mt-10 text-4xl font-black leading-[.98] tracking-[-0.035em] sm:text-6xl">{headlines[verdict]}</h1>
           <p className="mt-5 text-lg font-bold">{resultDescription(verdict)}</p>
           {hasCoverage && share.productName ? <div className="mt-6 border-t border-current/20 pt-4"><p className="text-xs font-bold uppercase tracking-wide">Official warning</p><p className="mt-2 text-lg font-semibold">{share.productName}</p></div> : null}
@@ -87,7 +87,7 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
         </section>
 
         {hasCoverage && share.incidentSlug ? <Link href={`/incidents/${share.incidentSlug}`} className="mt-4 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Read the official warning</Link> : null}
-        <Button asChild size="lg" className="mt-7 w-full rounded-full"><Link href="/scan">Check a barcode</Link></Button>
+        <Button asChild size="lg" className="mt-7 w-full rounded-full"><Link href="/search?mode=scan">Scan barcode</Link></Button>
       </div>
     </div>
   );

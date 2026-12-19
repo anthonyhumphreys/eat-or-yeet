@@ -15,12 +15,12 @@ const rows = [
   { id: "3", slug: "us-eggs", title: "US eggs recalled", summary: "Salmonella", hazard: "Salmonella", pathogen: "Salmonella", region: "US", authority: "FDA", categories: ["Dairy & eggs"], superCategories: ["Food"], stores: [], updatedAt: new Date("2026-10-05T12:00:00Z") },
 ];
 
-// The recall list itself, after the top alert.
+// Scope assertions to the recall list.
 const list = (html: string) => html.slice(html.indexOf('id="warnings"'));
 const warningLinks = (html: string) => (list(html).match(/href="\/incidents\/[^"]+"/g) ?? []).map((link) => link.replace(/\?[^"]+/, ""));
 
 beforeEach(() => {
-  // The top alert and "x ago" depend on today's date.
+  // "x ago" depends on today's date.
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-10-08T12:00:00Z"));
   listWarnings.mockResolvedValue(rows);
@@ -31,8 +31,8 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-async function render(params = {}, region: "UK" | "US" = "UK", path: "/" | "/incidents" = "/") {
-  const content = await WarningFeed({ params, region, path });
+async function render(params = {}, region: "UK" | "US" = "UK") {
+  const content = await WarningFeed({ params, region });
   return renderToStaticMarkup(createElement("div", null, content));
 }
 
@@ -75,7 +75,7 @@ describe("warnings landing feed", () => {
     expect(medical).not.toContain("category=Supplements");
     expect(medical).toContain("Published report · current status unverified");
     const empty = await render({ type: "Medical", q: "not-a-real-medicine" }, "US");
-    expect(empty).not.toContain("Check its codes and dates");
+    expect(empty).not.toContain("Search by barcode or label");
     expect(empty).toContain("ask a pharmacist");
     listWarnings.mockResolvedValue([medicine]);
     expect(await render({ type: "Medical" }, "US")).not.toContain("Top alert");
@@ -109,14 +109,13 @@ describe("warnings landing feed", () => {
     expect(list(html)).not.toContain("Bread recall");
   });
 
-  it("leads with this month's newest food-poisoning recall as the top alert", async () => {
-    const toys = await render({ type: "Toys" });
-    expect(toys.slice(0, toys.indexOf('id="warnings"'))).not.toContain("Top alert");
+  it("leads with a searchable list without repeating a top alert", async () => {
     const html = await render();
-    const top = html.slice(0, html.indexOf('id="warnings"'));
-    expect(top).toContain("Top alert · Listeria");
-    expect(top).toContain('href="/incidents/bread?returnTo=');
-    expect(top).toContain("2 days ago");
+    expect(html).toContain('type="search"');
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).not.toContain("Top alert");
+    expect(html.match(/href="\/incidents\/bread\?/g)).toHaveLength(1);
+    expect(html).toContain("2 days ago");
   });
 
   it("shows each recall's date and how long ago it was", async () => {
@@ -142,7 +141,7 @@ describe("warnings landing feed", () => {
   it("does not claim an empty dataset when the warning query failed", async () => {
     listWarnings.mockRejectedValue(new Error("Deployment unavailable"));
     const html = await render();
-    expect(html).toContain("Warnings are temporarily unavailable.");
+    expect(html).toContain("Recalls are temporarily unavailable.");
     expect(html).not.toContain("No current warnings match");
     expect(html).toContain("https://alerts.food.gov.uk/");
   });
@@ -175,8 +174,8 @@ describe("warnings landing feed", () => {
     const html = await render();
     expect(html).toContain(">Milk chocolate<");
     expect(html).toContain("Loading news…");
-    expect(html).toContain('href="#news"');
-    expect(html).toContain("See the news");
+    expect(html).not.toContain('href="#news"');
+    expect(html.indexOf('id="news"')).toBeGreaterThan(html.indexOf('id="warnings"'));
     expect(listWarnings).toHaveBeenCalledWith("UK");
   });
 
@@ -184,7 +183,7 @@ describe("warnings landing feed", () => {
     listWarnings.mockResolvedValue(Array.from({ length: 125 }, (_, index) => ({
       ...rows[0], id: String(index), slug: `recall-${index}`, title: `Waitrose chocolate recall ${index}`,
     })));
-    const html = await render({ q: "chocolate", category: "Snacks & sweets", store: "Waitrose", page: "2" }, "UK", "/incidents");
+    const html = await render({ q: "chocolate", category: "Snacks & sweets", store: "Waitrose", page: "2" });
     expect(warningLinks(html)).toHaveLength(80);
     expect(html).toContain("Showing 80 of 125");
     expect(html).toContain("Show 40 more");
@@ -193,16 +192,16 @@ describe("warnings landing feed", () => {
 
   it("falls back to the first step for invalid page numbers", async () => {
     listWarnings.mockResolvedValue(Array.from({ length: 60 }, (_, index) => ({ ...rows[0], id: String(index), slug: `recall-${index}` })));
-    expect(warningLinks(await render({ page: "-2" }, "UK", "/incidents"))).toHaveLength(40);
-    expect(warningLinks(await render({ page: "999999" }, "UK", "/incidents"))).toHaveLength(40);
+    expect(warningLinks(await render({ page: "-2" }))).toHaveLength(40);
+    expect(warningLinks(await render({ page: "999999" }))).toHaveLength(40);
   });
 
-  it("shows the newest 10 on the home page and links to the full list", async () => {
-    listWarnings.mockResolvedValue(Array.from({ length: 25 }, (_, index) => ({ ...rows[0], id: String(index), slug: `recall-${index}` })));
+  it("paginates directly on the home page with filters intact", async () => {
+    listWarnings.mockResolvedValue(Array.from({ length: 55 }, (_, index) => ({ ...rows[0], id: String(index), slug: `recall-${index}` })));
     const html = await render({ category: "Snacks & sweets" });
-    expect(warningLinks(html)).toHaveLength(10);
-    expect(html).toContain("Newest 10 of 25");
-    expect(html).toContain('href="/incidents?region=UK&amp;category=Snacks+%26+sweets"');
-    expect(html).not.toContain("Show 15 more");
+    expect(warningLinks(html)).toHaveLength(40);
+    expect(html).toContain("Showing 40 of 55");
+    expect(html).toContain('href="/?region=UK&amp;category=Snacks+%26+sweets&amp;page=2"');
+    expect(html).toContain("Show 15 more");
   });
 });
