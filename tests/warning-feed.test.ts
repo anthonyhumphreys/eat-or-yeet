@@ -37,6 +37,20 @@ async function render(params = {}, region: "UK" | "US" = "UK", path: "/" | "/inc
 }
 
 describe("warnings landing feed", () => {
+  it("shows Bad Manners Vodka in the top alert and list rather than a conjunction", async () => {
+    listWarnings.mockResolvedValue([{
+      ...rows[0], slug: "fsa-fafa-04-2026",
+      title: 'Food Alert "For Action": To Food Businesses and Consumers who have purchased and sold Bad Manners Vodka',
+      hazard: "Chemical contaminant", summary: "All Bad Manners Vodka should be removed from sale.",
+      categories: ["Drinks"],
+    }]);
+    const html = await render();
+    expect(html.slice(0, html.indexOf('id="warnings"'))).toContain(">Bad Manners Vodka<");
+    expect(list(html)).toContain(">Bad Manners Vodka<");
+    expect(html).not.toContain(">And<");
+    expect(warningLinks(html)).toEqual(['href="/incidents/fsa-fafa-04-2026"']);
+  });
+
   it("searches complete source hazards and product text without expanding display tags", async () => {
     listWarnings.mockResolvedValue([{ ...rows[0], title: "Various products recalled", hazard: "Undeclared milk, egg and sesame allergens", searchText: "northstar sesame crunch" }]);
     const html = await render({ q: "sesame northstar" });
