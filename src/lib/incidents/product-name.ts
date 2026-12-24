@@ -88,8 +88,12 @@ function fromTitle(title: string): RecallName | null {
   if (colon) return { company: tidy(colon[1]), product: shorten(colon[2]) };
 
   // FSA: "Food Alert For Action: To food businesses and consumers who have purchased shell eggs originating from…".
-  const purchased = /\bwho have (?:purchased|bought)\s+(.+?)(?:\s+(?:originating|produced|supplied|sold|imported|from|stamped|with)\b|[,;]|$)/i.exec(text);
-  if (purchased) return { product: capitalise(shorten(purchased[1])) };
+  const purchased = /\bwho have (?:purchased|bought)(?:\s+and\s+sold)?\s+(.+?)(?:\s+(?:originating|produced|supplied|sold|imported|from|stamped|with)\b|[,;]|$)/i.exec(text);
+  if (purchased) {
+    const product = shorten(purchased[1]);
+    // Incomplete purchase titles should fall back to the structured product or full notice.
+    if (product && !/^(?:and|or)$/i.test(product)) return { product: capitalise(product) };
+  }
 
   const issued = issuesAlert.exec(text);
   if (issued) {

@@ -162,6 +162,8 @@ function genericFoodType(name: string): FoodCategory | null {
   const category = categoryRules.find(([, pattern]) => pattern.test(text))?.[0] ?? null;
   // A name ending in "sauce" denotes the product, not a drink ingredient.
   if (category === "Drinks" && /\bsauces?\s*$/i.test(text)) return "Pantry";
+  // Recognise an otherwise unclassified vodka product without reclassifying dishes or sauces.
+  if (!category && /\bvodka\s*$/i.test(text)) return "Drinks";
   return category;
 }
 

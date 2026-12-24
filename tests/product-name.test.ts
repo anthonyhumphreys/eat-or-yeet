@@ -29,6 +29,19 @@ describe("recallName", () => {
     expect(recallName({ title: "Food Alert For Action: To food businesses and consumers who have purchased shell eggs originating from Yasensvit Ltd, Ukraine, stamped with the code 3UA1012066" }).product).toBe("Shell eggs");
   });
 
+  it("names a Food Alert For Action addressed to purchasers and sellers", () => {
+    const title = 'Food Alert "For Action": To Food Businesses and Consumers who have purchased and sold Bad Manners Vodka';
+    expect(recallName({ title }).product).toBe("Bad Manners Vodka");
+    expect(recallName({ title, targets: [{ type: "product", value: "Bad Manners Vodka" }] }).product).toBe("Bad Manners Vodka");
+    expect(recallName({ title: "Food Alert For Action: To consumers who have bought Coffee sold by Example Shop" }).product).toBe("Coffee");
+  });
+
+  it("does not use a conjunction as the product when a purchase title is incomplete", () => {
+    const title = "Food Alert For Action: To consumers who have purchased and sold";
+    expect(recallName({ title, targets: [{ type: "product", value: "Example Product" }] }).product).toBe("Example Product");
+    expect(recallName({ title }).product).toBe(title);
+  });
+
   it("uses listed products when the title only says several products", () => {
     const targets = [
       { type: "product", value: "Greencore Chicken Sandwich", groupId: "a" },
