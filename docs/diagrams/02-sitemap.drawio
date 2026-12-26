@@ -1,0 +1,76 @@
+<mxfile>
+  <diagram id="ia2" name="02  ·  Where everything lives">
+    <mxGraphModel grid="1" page="0" background="#19191f">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="header" value="&lt;b&gt;Site header&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;UK / US country selector&lt;/span&gt;" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;rounded=1;arcSize=16;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=16;spacing=4;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="238" y="10" width="310" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="home" value="&lt;b&gt;Recalls · /&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Logo opens the list&lt;br&gt;Food, toys and other types&lt;/span&gt;" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;rounded=1;arcSize=16;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=16;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="12" y="128" width="238" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="explore" value="&lt;b&gt;Explore · /explore&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Historical food notices&lt;br&gt;and investigations&lt;/span&gt;" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;rounded=1;arcSize=16;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=16;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="274" y="128" width="238" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="search" value="&lt;b&gt;Search · /search&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Food only&lt;br&gt;Barcode, camera or label&lt;/span&gt;" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;rounded=1;arcSize=16;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=16;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="536" y="128" width="238" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="detail" value="&lt;b&gt;Recall details&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;/incidents/[slug]&lt;br&gt;Products, advice and source&lt;/span&gt;" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;rounded=1;arcSize=16;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=16;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="12" y="250" width="238" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="archive" value="&lt;b&gt;Explore navigation&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Atlas, Food connections&lt;br&gt;and Public record&lt;/span&gt;" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;rounded=1;arcSize=16;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=16;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="274" y="250" width="238" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="result" value="&lt;b&gt;Search result&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Shown inside Search&lt;br&gt;Share link opens /s/[id]&lt;/span&gt;" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;rounded=1;arcSize=16;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=16;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="536" y="250" width="238" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="footer" value="&lt;b&gt;Site footer&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Also links back to Recalls&lt;/span&gt;" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;rounded=1;arcSize=16;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=16;spacing=4;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="238" y="380" width="310" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="help" value="&lt;b&gt;Support and legal&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;/support · /privacy · /terms&lt;/span&gt;" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;rounded=1;arcSize=16;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=16;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="12" y="496" width="238" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="tools" value="&lt;b&gt;Integrations&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;/integrations&lt;br&gt;Assistant guides and Notion&lt;/span&gt;" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;rounded=1;arcSize=16;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=16;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="274" y="496" width="238" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="prefs" value="&lt;b&gt;Preferences&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Theme and analytics&lt;br&gt;Controls on the page&lt;/span&gt;" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;rounded=1;arcSize=16;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=16;spacing=4;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="536" y="496" width="238" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="notion" value="&lt;b&gt;Notion setup&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;/integrations/notion&lt;br&gt;/integrations/notion/manage&lt;/span&gt;" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;rounded=1;arcSize=16;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=16;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="274" y="618" width="238" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="link0" value="logo" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;endArrow=block;endFill=1;fontSize=13;labelBackgroundColor=#2a2a32;" edge="1" source="header" target="home" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link1" value="Explore" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;endArrow=block;endFill=1;fontSize=13;labelBackgroundColor=#2a2a32;" edge="1" source="header" target="explore" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link2" value="Search" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;endArrow=block;endFill=1;fontSize=13;labelBackgroundColor=#2a2a32;" edge="1" source="header" target="search" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link3" value="open recall" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;endArrow=block;endFill=1;fontSize=13;labelBackgroundColor=#2a2a32;" edge="1" source="home" target="detail" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link4" value="browse history" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;endArrow=block;endFill=1;fontSize=13;labelBackgroundColor=#2a2a32;" edge="1" source="explore" target="archive" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link5" value="submit" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;endArrow=block;endFill=1;fontSize=13;labelBackgroundColor=#2a2a32;" edge="1" source="search" target="result" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link6" value="read" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;endArrow=block;endFill=1;fontSize=13;labelBackgroundColor=#2a2a32;" edge="1" source="footer" target="help" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link7" value="connect" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;endArrow=block;endFill=1;fontSize=13;labelBackgroundColor=#2a2a32;" edge="1" source="footer" target="tools" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link8" value="adjust" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;endArrow=block;endFill=1;fontSize=13;labelBackgroundColor=#2a2a32;" edge="1" source="footer" target="prefs" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link9" value="setup" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;endArrow=block;endFill=1;fontSize=13;labelBackgroundColor=#2a2a32;" edge="1" source="tools" target="notion" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

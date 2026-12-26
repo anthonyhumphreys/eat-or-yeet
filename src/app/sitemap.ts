@@ -7,8 +7,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
   const rows = await listActivePublicIncidents().catch(() => []);
   return [
-    { url: origin, changeFrequency: "monthly", priority: 1 },
-    { url: `${origin}/incidents`, changeFrequency: "daily", priority: 0.8 },
+    { url: origin, changeFrequency: "daily", priority: 1 },
     { url: `${origin}/explore`, changeFrequency: "daily", priority: 0.8 },
     ...["products", "record", "coverage", ...studies.map(study => `cases/${study.id}`)].map(path => ({
       url: `${origin}/explore/${path}`, changeFrequency: "weekly" as const, priority: 0.6,

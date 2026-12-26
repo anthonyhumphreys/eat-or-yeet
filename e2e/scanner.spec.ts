@@ -66,6 +66,7 @@ test("Oreo scan checks immediately, releases the rear camera, and offers optiona
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(checkResult("US")) });
   });
   await page.goto("/scan");
+  await expect(page).toHaveURL("/search?mode=scan");
   await expect(page.getByRole("heading", { name: "No matching warning found" })).toBeFocused();
   await expect(page.getByRole("link", { name: "Check Food Standards Scotland alerts" })).toHaveCount(0);
   await expect(page.getByLabel("Product name")).toHaveCount(0);
@@ -87,7 +88,7 @@ test("Oreo scan checks immediately, releases the rear camera, and offers optiona
   await expect(page.getByLabel("Product name")).toHaveValue("Oreo");
   await expect(page.getByLabel("Brand", { exact: true })).toHaveValue("Mondelez International");
   await page.getByLabel("Batch code").fill("TEST-BATCH");
-  await page.getByRole("button", { name: "Check published warnings" }).click();
+  await page.getByRole("button", { name: "Search recalls" }).click();
   await expect(page.getByRole("heading", { name: "No matching warning found" })).toBeVisible();
   expect(checks).toHaveLength(2);
   expect(checks[1]).toMatchObject({ region: "US", observation: { barcode: oreoGtin, productName: "Oreo", batchCode: "TEST-BATCH" } });
@@ -105,13 +106,13 @@ test("an unidentified typed barcode offers label entry after the first check", a
   });
   await page.goto("/scan");
   await page.getByLabel("Or type the number").fill(oreoBarcode);
-  await page.getByRole("button", { name: "Check published warnings" }).click();
+  await page.getByRole("button", { name: "Search recalls" }).click();
   await expect(page.getByRole("heading", { name: "Not enough details" })).toBeVisible();
   await expect(page.getByLabel("Product name")).toHaveCount(0);
   await page.getByRole("button", { name: "Add label details" }).click();
   await expect(page.getByLabel("Barcode number")).toHaveValue(oreoGtin);
   await page.getByLabel("Product name").fill("Oreo");
-  await page.getByRole("button", { name: "Check published warnings" }).click();
+  await page.getByRole("button", { name: "Search recalls" }).click();
   await expect(page.getByRole("heading", { name: "No matching warning found" })).toBeVisible();
   expect(checks[1]).toMatchObject({ region: "US", observation: { barcode: oreoGtin, productName: "Oreo" } });
 });
@@ -147,7 +148,7 @@ test("an identified Oreo explains incomplete warning data and retries without a 
   await expect(page.getByLabel("Product name")).toHaveCount(0);
   await page.getByRole("button", { name: "Share result" }).click();
   expect(await page.evaluate(() => (window as typeof window & { testShareText: string }).testShareText)).toContain("official data was unavailable");
-  await page.getByRole("button", { name: "Check again", exact: true }).click();
+  await page.getByRole("button", { name: "Search again", exact: true }).click();
   await expect(page.getByRole("heading", { name: "No matching warning found" })).toBeVisible();
   expect(checks).toHaveLength(2);
   expect(checks[1]).toMatchObject({ region: "US", observation: { barcode: oreoGtin, productName: "Oreo", brand: "Mondelez International" } });
@@ -162,7 +163,7 @@ test("a failed automatic check retries the same barcode without opening a form",
     await route.fulfill({ status: checks.length === 1 ? 503 : 200, contentType: "application/json", body: JSON.stringify(checks.length === 1 ? { error: "Warning database unavailable" } : checkResult("US")) });
   });
   await page.goto("/scan");
-  await expect(page.getByRole("heading", { name: "Couldn't complete this check" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Couldn't complete this search" })).toBeFocused();
   await expect(page.getByRole("alert").filter({ hasText: "Warning database unavailable" })).toBeVisible();
   await expect(page.getByLabel("Product name")).toHaveCount(0);
   await page.getByRole("button", { name: "Try again", exact: true }).click();

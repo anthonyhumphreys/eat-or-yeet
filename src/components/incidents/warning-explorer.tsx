@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ChevronDown, ChevronRight, Search, SearchX, X } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronRight, Search, SearchX, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { memo, startTransition, useEffect, useMemo, useRef, useState, ViewTransition, type ReactNode } from "react";
 
@@ -31,8 +31,6 @@ export type ExplorerRow = {
 export type { ExplorerFilters } from "@/lib/incidents/browse-navigation";
 
 const STEP = BROWSE_PAGE_SIZE;
-// The home page shows the newest few and links to the full list.
-const HOME_LIMIT = 10;
 // "Medical" stays the stored value and URL; people see "Pharmaceutical".
 const superCategoryLabels: Partial<Record<SuperCategory, string>> = { Medical: "Pharmaceutical" };
 const foodSources: Record<WarningRegion, string> = { UK: "Food Standards Agency", US: "FDA and USDA FSIS" };
@@ -140,15 +138,12 @@ function currentBrowseState(initial: ExplorerFilters, initialPage: number) {
   }, page: Number(params.get("page") ?? 1) };
 }
 
-export function WarningExplorer({ rows, region, path, initial, initialPage = 1, serverPage, topAlert, newsButton }: {
+export function WarningExplorer({ rows, region, initial, initialPage = 1, serverPage }: {
   rows: ExplorerRow[] | null;
   region: WarningRegion;
-  path: "/" | "/incidents";
   initial: ExplorerFilters;
   initialPage?: number;
   serverPage?: BrowsePage;
-  topAlert: ReactNode;
-  newsButton: ReactNode;
 }) {
   const [filters, setFilters] = useState<ExplorerFilters>(() => currentBrowseState(initial, initialPage).filters);
   const [limit, setLimit] = useState(() => {
@@ -161,6 +156,9 @@ export function WarningExplorer({ rows, region, path, initial, initialPage = 1, 
   const chipsRef = useRef<HTMLDivElement>(null);
   const typesRef = useRef<HTMLDivElement>(null);
   const { q, hazard, type, category, store } = filters;
+
+  const [filtersOpen, setFiltersOpen] = useState(Boolean(category || store));
+  const activeFilters = [category, store, hazard && hazardKindNames[hazard]].filter(Boolean);
 
   const index = useMemo(() => (rows ?? []).map(warningSearchText), [rows]);
 
@@ -214,10 +212,9 @@ export function WarningExplorer({ rows, region, path, initial, initialPage = 1, 
 
   const { results } = view;
   const total = indexed.page?.total ?? results.length;
-  const home = path === "/";
-  const visible = results.slice(0, home ? HOME_LIMIT : limit);
+  const visible = results.slice(0, limit);
   const page = Math.max(1, Math.ceil((indexed.page ? limit : Math.min(limit, results.length)) / STEP));
-  const returnTo = filterUrl(path, region, filters, page);
+  const returnTo = filterUrl("/", region, filters, page);
   const filtered = Boolean(q || hazard || type || category || store);
   const noun = type === "Toys" ? "notice" : "recall";
   const countNoun = total === 1 ? noun : `${noun}s`;
@@ -235,14 +232,14 @@ export function WarningExplorer({ rows, region, path, initial, initialPage = 1, 
   useEffect(() => {
     const restore = () => {
       const url = new URL(window.location.href);
-      if (url.pathname !== path || url.searchParams.get("region") !== region) return;
+      if (url.pathname !== "/" || url.searchParams.get("region") !== region) return;
       const restored = currentBrowseState(initial, initialPage);
       setFilters(restored.filters);
       setLimit(STEP * restored.page);
     };
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
-  }, [path, region, initial, initialPage]);
+  }, [region, initial, initialPage]);
 
   useEffect(() => {
     if (!rows) return;
@@ -273,7 +270,7 @@ export function WarningExplorer({ rows, region, path, initial, initialPage = 1, 
       const chip = row?.querySelector<HTMLElement>("[aria-current]");
       if (row && chip && (chip.offsetLeft < row.scrollLeft || chip.offsetLeft + chip.offsetWidth > row.scrollLeft + row.clientWidth)) row.scrollLeft = chip.offsetLeft - 16;
     }
-  }, [type, category]);
+  }, [type, category, filtersOpen]);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -301,77 +298,92 @@ export function WarningExplorer({ rows, region, path, initial, initialPage = 1, 
     ...(store ? [[store, { store: undefined }] as [string, Partial<ExplorerFilters>]] : []),
   ];
 
-  const warnings = (
-    <div id="warnings" className="mt-6 min-w-0 scroll-mt-4">
+  return (
+    <div id="warnings" className="min-w-0 scroll-mt-4">
+      <div className="mb-3 flex items-center gap-2">
+        <form role="search" action="/" className="min-w-0 flex-1" onSubmit={(event) => { event.preventDefault(); inputRef.current?.blur(); }}>
+          <input type="hidden" name="region" value={region} />
+          <label htmlFor="warning-search" className="sr-only">Search {region} recalls</label>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <input
+              ref={inputRef}
+              id="warning-search"
+              name="q"
+              type="search"
+              value={q}
+              maxLength={120}
+              autoComplete="off"
+              spellCheck={false}
+              enterKeyHint="search"
+              onChange={(event) => update({ q: event.target.value }, false)}
+              onKeyDown={(event) => { if (event.key === "Escape" && q) { event.preventDefault(); update({ q: "" }, false); } }}
+              placeholder={type === "Toys" ? "Toy or barcode" : "Filter recalls"}
+              className="h-12 w-full min-w-0 rounded-xl border bg-background pl-12 pr-10 sm:pr-14 text-base shadow-[0_1px_2px_rgb(29_26_22/6%)] placeholder:text-muted-foreground hover:border-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-search-cancel-button]:hidden"
+            />
+            {q ? (
+              <button type="button" aria-label="Clear search" onClick={() => { update({ q: "" }, false); inputRef.current?.focus(); }} className="absolute right-1 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"><X className="size-4" aria-hidden /></button>
+            ) : (
+              <kbd aria-hidden className="pointer-events-none absolute right-4 top-1/2 hidden -translate-y-1/2 rounded-md border bg-muted px-2 py-0.5 font-mono text-xs text-muted-foreground sm:block">/</kbd>
+            )}
+          </div>
+        </form>
+        <button
+          type="button"
+          aria-expanded={filtersOpen}
+          aria-controls="recall-filters"
+          onClick={() => setFiltersOpen((open) => !open)}
+          className="inline-flex h-12 shrink-0 items-center gap-2 rounded-xl border px-3 text-sm font-bold hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          <SlidersHorizontal className="hidden size-4 sm:block" aria-hidden />
+          Filters
+        </button>
+      </div>
       {tabs.types.length > 1 ? (
         <div ref={typesRef} className="relative -mx-4 mb-3 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0" role="group" aria-label="Filter by kind of product">
           <div className="flex gap-2 border-b pb-3 sm:flex-wrap">
-            <Chip href={filterUrl(path, region, { ...filters, type: undefined, category: undefined })} active={!type} onSelect={() => update({ type: undefined, category: undefined })}>
-              Everything <RecallCount value={view.typeTotal} pending={indexed.loading} />
+            <Chip href={filterUrl("/", region, { ...filters, type: undefined, category: undefined })} active={!type} onSelect={() => update({ type: undefined, category: undefined })}>
+              All <RecallCount value={view.typeTotal} pending={indexed.loading} />
             </Chip>
             {tabs.types.map((item) => (
-              <Chip key={item} href={filterUrl(path, region, { ...filters, type: item, category: undefined })} active={type === item} onSelect={() => update({ type: type === item ? undefined : item, category: undefined })}>
+              <Chip key={item} href={filterUrl("/", region, { ...filters, type: item, category: undefined })} active={type === item} onSelect={() => update({ type: type === item ? undefined : item, category: undefined })}>
                 {superCategoryLabels[item] ?? item} <RecallCount value={view.typeCounts.get(item) ?? 0} pending={indexed.loading} />
               </Chip>
             ))}
           </div>
         </div>
       ) : null}
-      <div ref={chipsRef} className="relative -mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0" role="group" aria-label="Filter by category">
-        <div className="flex gap-2 sm:flex-wrap">
-          <Chip href={filterUrl(path, region, { ...filters, category: undefined })} active={!category} onSelect={() => update({ category: undefined })}>
-            {type ? `All ${(superCategoryLabels[type] ?? type).toLowerCase()}` : "All categories"}
-          </Chip>
-          {tabs.categories.map((item) => {
-            const count = view.categoryCounts.get(item) ?? 0;
-            // Empty categories are hidden, except the one already chosen so it can be cleared.
-            if (count === 0 && category !== item) return null;
-            return (
-              <Chip key={item} href={filterUrl(path, region, { ...filters, category: item })} active={category === item} onSelect={() => update({ category: category === item ? undefined : item })}>
-                {item} <RecallCount value={count} pending={indexed.loading} />
-              </Chip>
-            );
-          })}
+      <div id="recall-filters" hidden={!filtersOpen}>
+        <div ref={chipsRef} className="relative -mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0" role="group" aria-label="Filter by category">
+          <div className="flex gap-2 sm:flex-wrap">
+            <Chip href={filterUrl("/", region, { ...filters, category: undefined })} active={!category} onSelect={() => update({ category: undefined })}>
+              {type ? `All ${(superCategoryLabels[type] ?? type).toLowerCase()}` : "All categories"}
+            </Chip>
+            {tabs.categories.map((item) => {
+              const count = view.categoryCounts.get(item) ?? 0;
+              // Empty categories are hidden, except the one already chosen so it can be cleared.
+              if (count === 0 && category !== item) return null;
+              return (
+                <Chip key={item} href={filterUrl("/", region, { ...filters, category: item })} active={category === item} onSelect={() => update({ category: category === item ? undefined : item })}>
+                  {item} <RecallCount value={count} pending={indexed.loading} />
+                </Chip>
+              );
+            })}
+          </div>
         </div>
+
+        {/* No hazard filter: each row's tag names the hazard. Old ?hazard= links still filter and can be cleared. */}
+        {view.stores.length ? (
+          <div className="mt-3 flex gap-2">
+            <FacetSelect id="store-filter" label="Shop" value={store ?? ""} onChange={(value) => update({ store: value || undefined })}>
+              <option value="">All shops</option>
+              {view.stores.map((item) => <option key={item}>{item}</option>)}
+            </FacetSelect>
+          </div>
+        ) : null}
       </div>
-
-      {/* The home page has no search box: "Check a product" covers looking something up. */}
-      {home ? null : <form role="search" action={path} className="mt-3" onSubmit={(event) => { event.preventDefault(); inputRef.current?.blur(); }}>
-        <input type="hidden" name="region" value={region} />
-        <label htmlFor="warning-search" className="sr-only">Search {region} recalls</label>
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <input
-            ref={inputRef}
-            id="warning-search"
-            name="q"
-            type="search"
-            value={q}
-            maxLength={120}
-            autoComplete="off"
-            spellCheck={false}
-            enterKeyHint="search"
-            onChange={(event) => update({ q: event.target.value }, false)}
-            onKeyDown={(event) => { if (event.key === "Escape" && q) { event.preventDefault(); update({ q: "" }, false); } }}
-            placeholder={type === "Toys" ? "Toy, brand, model, barcode or shop" : "Product, brand, allergen or shop"}
-            className="h-12 w-full min-w-0 rounded-xl border bg-background pl-12 pr-14 text-base shadow-[0_1px_2px_rgb(29_26_22/6%)] placeholder:text-muted-foreground hover:border-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-search-cancel-button]:hidden"
-          />
-          {q ? (
-            <button type="button" aria-label="Clear search" onClick={() => { update({ q: "" }, false); inputRef.current?.focus(); }} className="absolute right-1 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"><X className="size-4" aria-hidden /></button>
-          ) : (
-            <kbd aria-hidden className="pointer-events-none absolute right-4 top-1/2 hidden -translate-y-1/2 rounded-md border bg-muted px-2 py-0.5 font-mono text-xs text-muted-foreground sm:block">/</kbd>
-          )}
-        </div>
-      </form>}
-
-      {/* No hazard filter: each row's tag names the hazard. Old ?hazard= links still filter and can be cleared. */}
-      {view.stores.length ? (
-        <div className="mt-3 flex gap-2">
-          <FacetSelect id="store-filter" label="Shop" value={store ?? ""} onChange={(value) => update({ store: value || undefined })}>
-            <option value="">All shops</option>
-            {view.stores.map((item) => <option key={item}>{item}</option>)}
-          </FacetSelect>
-        </div>
+      {activeFilters.length ? (
+        <p className="mt-3 text-sm text-muted-foreground [overflow-wrap:anywhere]">Filtered by {activeFilters.join(" · ")}</p>
       ) : null}
 
       <ViewTransition name="warning-context" default="none" update="warning-context" share="warning-context">
@@ -394,7 +406,7 @@ export function WarningExplorer({ rows, region, path, initial, initialPage = 1, 
       <div aria-busy={indexed.loading} inert={indexed.loading}>
       {!rows ? (
         <div role="status" className="py-10">
-          <p className="font-bold">Warnings are temporarily unavailable.</p>
+          <p className="font-bold">Recalls are temporarily unavailable.</p>
           <p className="mt-2 max-w-[60ch] text-sm leading-6 text-muted-foreground">Try again shortly, or read the <a className="font-semibold underline underline-offset-4 hover:text-foreground" href={type === "Toys" ? toyUrls[region] : officialUrls[region]}>official recall notices</a>.</p>
         </div>
       ) : results.length ? (
@@ -409,7 +421,7 @@ export function WarningExplorer({ rows, region, path, initial, initialPage = 1, 
         <div className="flex items-start gap-4 py-10">
           <SearchX className="mt-0.5 size-6 shrink-0 text-muted-foreground" aria-hidden />
           <div className="min-w-0">
-            <p className="font-bold">{filtered ? "No recall reports match." : `No recall reports for the ${regionNames[region]}.`}</p>
+            <p className="font-bold">{filtered ? "No recalls match." : `No recalls for the ${regionNames[region]}.`}</p>
             {removable.length ? (
               <div className="mt-3 flex flex-wrap gap-2">
                 {removable.map(([label, change]) => (
@@ -419,7 +431,7 @@ export function WarningExplorer({ rows, region, path, initial, initialPage = 1, 
                 ))}
               </div>
             ) : null}
-            <p className="mt-4 max-w-[60ch] text-sm leading-6 text-muted-foreground">No match here does not mean a product is safe.{type === "Medical" ? " For a medicine, check the latest official information or ask a pharmacist." : type === "Toys" ? " For a toy, check the maker’s website or ask the shop you bought it from." : !type || type === "Food" || type === "Baby" ? <> Have a food pack? <Link href="/search" className="font-semibold text-link underline underline-offset-4">Check its codes and dates</Link>.</> : null}</p>
+            <p className="mt-4 max-w-[60ch] text-sm leading-6 text-muted-foreground">No match here does not mean a product is safe.{type === "Medical" ? " For a medicine, check the latest official information or ask a pharmacist." : type === "Toys" ? " For a toy, check the maker’s website or ask the shop you bought it from." : !type || type === "Food" || type === "Baby" ? <> Have a food pack? <Link href={`/search?region=${region}`} className="font-semibold text-link underline underline-offset-4">Search by barcode or label</Link>.</> : null}</p>
           </div>
         </div>
       )}
@@ -428,18 +440,11 @@ export function WarningExplorer({ rows, region, path, initial, initialPage = 1, 
       {indexed.notice ? <p role="status" className="mt-3 text-sm text-muted-foreground">{indexed.notice}</p> : null}
       {indexed.error ? <p role="alert" className="mt-4 text-sm">{indexed.error} <button type="button" onClick={indexed.retry} className="min-h-10 underline">Retry</button></p> : null}
       {indexed.loading ? <p role="status" className="mt-3 text-sm text-muted-foreground">Updating recalls and counts…</p> : null}
-      {home && total > visible.length ? (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
-          <p className="text-sm tabular-nums text-muted-foreground">Newest {visible.length.toLocaleString("en-GB")} of {total.toLocaleString("en-GB")}</p>
-          <Link href={filterUrl("/incidents", region, filters)} className="inline-flex min-h-11 items-center gap-2 rounded-full border px-5 text-sm font-bold hover:border-muted-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-            See all {countLabel}<ArrowRight className="size-4" aria-hidden />
-          </Link>
-        </div>
-      ) : total > visible.length ? (
+      {total > visible.length ? (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
           <p className="text-sm tabular-nums text-muted-foreground">Showing {visible.length.toLocaleString("en-GB")} of {total.toLocaleString("en-GB")}</p>
           <a
-            href={filterUrl(path, region, filters, Math.floor(limit / STEP) + 1)}
+            href={filterUrl("/", region, filters, Math.floor(limit / STEP) + 1)}
             aria-disabled={indexed.loading || undefined}
             onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); if (indexed.loading) return; startTransition(() => setLimit((current) => current + STEP)); }}
             className="inline-flex min-h-11 items-center gap-2 rounded-full border px-5 text-sm font-bold hover:border-muted-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -449,13 +454,5 @@ export function WarningExplorer({ rows, region, path, initial, initialPage = 1, 
         </div>
       ) : null}
     </div>
-  );
-
-  return (
-    <>
-      {!type || type === "Food" || type === "Baby" ? topAlert : null}
-      {newsButton}
-      {warnings}
-    </>
   );
 }
