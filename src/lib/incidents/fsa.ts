@@ -98,7 +98,12 @@ function detailToIncident(data: Record<string, unknown>): NormalisedIncident | n
   const targets: NormalisedTarget[] = [];
 
   productDetails.forEach((product, productIndex) => {
-    const productName = stringValue(product.productName);
+    const sourceProductName = stringValue(product.productName);
+    // The source separates this recall's affected multipack from its product name.
+    // Keep the restriction in the displayed and matched identity, not an extra broad target.
+    const walnutWhipMultipack = notation === "FSA-AA-63-2026" &&
+      sourceProductName === "Walnut Whip" && stringValue(product.packSizeDescription) === "6 x 30g";
+    const productName = walnutWhipMultipack ? "Walnut Whip 6 Pack (6 x 30g)" : sourceProductName;
     const productCode = stringValue(product.productCode);
     const gtins = productCode ? extractGtins(productCode) : [];
     const batches = Array.isArray(product.batchDescription)
@@ -113,7 +118,10 @@ function detailToIncident(data: Record<string, unknown>): NormalisedIncident | n
         ? stringValue(batch.useByDescription) ?? stringValue(batch.bestBeforeDescription)
         : null;
       const dateBounds = dateNote ? fsaDateBounds(dateNote) : null;
-      const affectedDateNote = dateNote ? `Affected date information: ${dateNote}` : null;
+      const affectedDateNote = walnutWhipMultipack && dateNote === "All dates" &&
+        stringValue(batch?.batchCode) === "All batch codes"
+        ? "Pack size: 6 x 30g; all batch codes and dates. Egg is declared on the outer multipack, not on individual wrappers."
+        : dateNote ? `Affected date information: ${dateNote}` : null;
 
       if (producer) targets.push({ type: "producer", value: producer, groupId, weight: 45, confidence: 0.95 });
       if (productName) {
