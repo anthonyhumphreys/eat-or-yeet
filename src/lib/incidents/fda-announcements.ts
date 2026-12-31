@@ -83,7 +83,7 @@ export function parseFdaAnnouncementRows(input: unknown): AnnouncementListing[] 
   return parseAnnouncementRows(input);
 }
 
-function announcementText(html: string): { body: string; paragraphs: string[] } {
+function announcementText(html: string, listing: AnnouncementListing): { body: string; paragraphs: string[]; lotTableBlocks: string[] } {
   const section = /<h2\b[^>]*id="recall-announcement"[^>]*>[\s\S]*?<\/h2>([\s\S]*?)(?=<h2\b|<section\b|<div\s+class="field\s+field--name-field-contact|$)/i.exec(html)?.[1];
   if (!section) throw new Error("FDA announcement detail page did not include the recall announcement section");
   const paragraphs = sourceHtmlParagraphs(section);
@@ -92,7 +92,38 @@ function announcementText(html: string): { body: string; paragraphs: string[] } 
     .filter(Boolean);
   const blocks = [...paragraphs, ...listItems];
   if (!blocks.length) throw new Error("FDA announcement detail page had no recall text");
-  return { body: sourceHtmlToText(section), paragraphs: blocks };
+  return { body: sourceHtmlToText(section), paragraphs: blocks, lotTableBlocks: labelledLotTableBlocks(section, listing) };
+}
+
+// FDA sometimes publishes the affected lot as a two-column label/value table
+// rather than a paragraph. Only use an unambiguous single-product table with
+// one product, one simple lot code and one sell-by date. Other tables remain
+// source-only; never infer a UPC from an incomplete printed barcode.
+function labelledLotTableBlocks(section: string, listing: AnnouncementListing): string[] {
+  // Validated FDA Ranch Dip table: its product row uses a shorter name
+  // than the listing. Do not generalise this association to unrelated tables.
+  if (listing.path !== "/safety/recalls-market-withdrawals-safety-alerts/superior-foods-company-issues-allergy-alert-undeclared-egg-hy-vee-brand-ranch-dip" ||
+      listing.product !== "Ranch Dip in plastic 11 oz containers." ||
+      listing.brand !== "Hy-Vee") return [];
+
+  const blocks: string[] = [];
+  const tables = [...section.matchAll(/<table\b[^>]*>([\s\S]*?)<\/table>/gi)];
+  if (tables.length !== 1) return blocks;
+  for (const table of tables) {
+    const rows = [...table[1].matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)].map((row) =>
+      [...row[1].matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi)].map((cell) => sourceHtmlToText(cell[1])),
+    );
+    if (!rows.length || rows.some((row) => row.length !== 2)) continue;
+    const valueFor = (label: RegExp) => rows.filter(([key]) => label.test(key)).map(([, value]) => value);
+    const product = valueFor(/^product$/i);
+    const lot = valueFor(/^lot (?:code|number)$/i);
+    const sellBy = valueFor(/^sell[-\s]by date$/i);
+    if (product.length !== 1 || lot.length !== 1 || sellBy.length !== 1 ||
+        !/^Hy-Vee Ranch Dip, 11 oz\.$/i.test(product[0]) || !/^(?=[A-Z0-9./-]*\d)[A-Z0-9][A-Z0-9./-]{0,30}$/i.test(lot[0]) ||
+        !parseDateBounds(sellBy[0], false)) continue;
+    blocks.push(`Lot code: ${lot[0]}; Sell by date: ${sellBy[0]}`);
+  }
+  return blocks.length === 1 ? blocks : [];
 }
 
 function extractGtins(text: string): string[] {
@@ -109,11 +140,28 @@ function extractGtins(text: string): string[] {
 
 function extractLots(text: string): string[] {
   const values = new Set<string>();
-  const ignored = new Set(["AND", "NO", "NOS", "NUMBER", "NUMBERS"]);
-  for (const context of text.matchAll(/\b(?:lots?|batches?)(?:\s+(?:numbers?|nos?\.?))?\s*#?\s*:?\s*([^.;]{1,180})/gi)) {
-    for (const match of context[1].matchAll(/\b[A-Z0-9][A-Z0-9./-]{1,30}\b/gi)) {
-      const value = match[0].toUpperCase();
-      if (/\d/.test(value) && !ignored.has(value)) values.add(value);
+  // A lot label must be followed immediately by an identifier, not prose such
+  // as "production lot of ... 11 oz". Continue only across explicit list
+  // separators. Separate labels are considered independently.
+  const token = String.raw`(?=[A-Z0-9./-]*\d)[A-Z0-9][A-Z0-9./-]{0,30}\b`;
+  const code = String.raw`${token}(?:[ \t]+${token}){0,4}`;
+  const labels = /\b(?:lots?|batches?)(?:\s+(?:numbers?|nos?\.?|codes?)(?:\s+of\b)?)?(?:\s+(?:is|are)\b)?\s*#?\s*:?\s*/gi;
+  const firstCode = new RegExp(String.raw`^${code}`, "i");
+  const nextCode = new RegExp(String.raw`^(?:\s*,\s*(?:and\s+)?|\s+and\s+)#?\s*(${code})`, "i");
+  for (const label of text.matchAll(labels)) {
+    let rest = text.slice(label.index + label[0].length);
+    const first = firstCode.exec(rest);
+    if (!first) continue;
+    rest = rest.slice(first[0].length);
+    if (/^\s*(?:oz|ounces?|lbs?|pounds?|grams?|kg|ml|pack)\b/i.test(rest)) continue;
+    values.add(first[0].toUpperCase());
+    for (let next = nextCode.exec(rest); next; next = nextCode.exec(rest)) {
+      rest = rest.slice(next[0].length);
+      if (/^\s*(?:oz|ounces?|lbs?|pounds?|grams?|kg|ml|pack)\b/i.test(rest)) break;
+      // Unlabelled full date/GTIN following a comma is ambiguous evidence.
+      // Stop the list, rather than promoting it to an exact lot match.
+      if (parseDateBounds(next[1], false) || isValidGtin(next[1])) break;
+      values.add(next[1].toUpperCase());
     }
   }
   return [...values];
@@ -172,8 +220,10 @@ function detailCodeTargets(listing: AnnouncementListing, paragraphs: string[]): 
     const gtins = extractGtins(paragraph);
     const lots = extractLots(paragraph);
     const identifierCount = gtins.length + lots.length;
-    const dateBounds = parseDateBounds(paragraph, false);
-    const hasDateRestriction = /\b(?:best\s*before|best\s*by|use\s*by|expiration|expiry|exp\.?|sell\s*by|production\s*date|packed\s*on|date\s+code)\b/i.test(paragraph);
+    // Observations do not have a sell-by field. Keep that restriction as
+    // source notes for packet review, rather than treating it as best-before.
+    const dateBounds = /\bsell[\s-]*by\b/i.test(paragraph) ? null : parseDateBounds(paragraph, false);
+    const hasDateRestriction = /\b(?:best\s*before|best\s*by|use\s*by|expiration|expiry|exp\.?|sell[\s-]*by|production\s*date|packed\s*on|date\s+code)\b/i.test(paragraph);
     const dateNotes = hasDateRestriction ? `Affected date information: ${paragraph.slice(0, 500)}` : null;
 
     const addIdentifier = (type: "gtin" | "lot", value: string, identifierIndex: number) => {
@@ -224,7 +274,7 @@ function detailCodeTargets(listing: AnnouncementListing, paragraphs: string[]): 
 }
 
 export function parseFdaAnnouncementDetail(listing: AnnouncementListing, html: string): NormalisedIncident {
-  const announcement = announcementText(html);
+  const announcement = announcementText(html, listing);
   const productTargets = listingTargets(listing);
   const pathogen = pathogenFrom(listing.reason);
   const pathSlug = listing.path.split("/").filter(Boolean).at(-1) ?? `${listing.company}-${listing.product}`;
@@ -256,8 +306,12 @@ export function parseFdaAnnouncementDetail(listing: AnnouncementListing, html: s
       terminationStatus: listing.terminationStatus,
       terminated: listing.terminated,
       announcementParagraphs: announcement.paragraphs,
+      ...(announcement.lotTableBlocks.length ? { lotTableBlocks: announcement.lotTableBlocks } : {}),
     },
-    targets: [...productTargets, ...detailCodeTargets(listing, announcement.paragraphs)],
+    targets: [...productTargets, ...detailCodeTargets(listing, [
+      ...announcement.paragraphs,
+      ...(singleProduct(listing) ? announcement.lotTableBlocks : []),
+    ])],
   };
 }
 

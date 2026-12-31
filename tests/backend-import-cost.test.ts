@@ -82,6 +82,27 @@ describe("import read costs and repair", () => {
     expect((await t.query(api.incidents.getActivePage, { region: "UK", cursor: null })).page).toEqual([]);
   });
 
+  it("replaces incorrectly imported FDA lot evidence in the same archive and matching record", async () => {
+    const t = createBackend();
+    const old = notice({
+      sourceKey: "fda-announcements", sourceId: "announcement:ranch-dip", slug: "ranch-dip", region: "US",
+      targets: [{ type: "lot", value: "11", valueNormalized: "11", matchType: "exact", confidence: 0.8, weight: 62 }],
+    });
+    await t.mutation(internal.incidents.upsertBatch, { items: [old] });
+    const before = await imported(t);
+    const corrected = { ...old, targets: [{ ...old.targets[0], value: "32426", valueNormalized: "32426", notes: "Affected date information: Sell by date: January 19, 2027" }] };
+    await t.mutation(internal.incidents.upsertBatch, { items: [corrected] });
+    const after = await imported(t);
+    expect(after.incident._id).toBe(before.incident._id);
+    expect(after.incident.slug).toBe(before.incident.slug);
+    expect(after.projection._id).toBe(before.projection._id);
+    expect(after.incident.targets).toEqual(corrected.targets);
+    expect(after.projection.targets).toEqual(corrected.targets);
+    expect(after.version.revision).toBe(before.version.revision + 1);
+    await t.mutation(internal.incidents.upsertBatch, { items: [corrected] });
+    expect(await imported(t)).toEqual(after);
+  });
+
   it.each(["deleted", "corrupt"])("repairs a %s matching record even when the fingerprint is unchanged", async (problem) => {
     const t = createBackend();
     await t.mutation(internal.incidents.upsertBatch, { items: [notice()] });
