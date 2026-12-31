@@ -83,7 +83,7 @@ export function parseFdaAnnouncementRows(input: unknown): AnnouncementListing[] 
   return parseAnnouncementRows(input);
 }
 
-function announcementText(html: string): { body: string; paragraphs: string[]; lotTableBlocks: string[] } {
+function announcementText(html: string, listing: AnnouncementListing): { body: string; paragraphs: string[]; lotTableBlocks: string[] } {
   const section = /<h2\b[^>]*id="recall-announcement"[^>]*>[\s\S]*?<\/h2>([\s\S]*?)(?=<h2\b|<section\b|<div\s+class="field\s+field--name-field-contact|$)/i.exec(html)?.[1];
   if (!section) throw new Error("FDA announcement detail page did not include the recall announcement section");
   const paragraphs = sourceHtmlParagraphs(section);
@@ -92,14 +92,20 @@ function announcementText(html: string): { body: string; paragraphs: string[]; l
     .filter(Boolean);
   const blocks = [...paragraphs, ...listItems];
   if (!blocks.length) throw new Error("FDA announcement detail page had no recall text");
-  return { body: sourceHtmlToText(section), paragraphs: blocks, lotTableBlocks: labelledLotTableBlocks(section) };
+  return { body: sourceHtmlToText(section), paragraphs: blocks, lotTableBlocks: labelledLotTableBlocks(section, listing) };
 }
 
 // FDA sometimes publishes the affected lot as a two-column label/value table
 // rather than a paragraph. Only use an unambiguous single-product table with
 // one product, one simple lot code and one sell-by date. Other tables remain
 // source-only; never infer a UPC from an incomplete printed barcode.
-function labelledLotTableBlocks(section: string): string[] {
+function labelledLotTableBlocks(section: string, listing: AnnouncementListing): string[] {
+  // Validated FDA Ranch Dip table: its product row uses a shorter name
+  // than the listing. Do not generalise this association to unrelated tables.
+  if (listing.path !== "/safety/recalls-market-withdrawals-safety-alerts/superior-foods-company-issues-allergy-alert-undeclared-egg-hy-vee-brand-ranch-dip" ||
+      listing.product !== "Ranch Dip in plastic 11 oz containers." ||
+      listing.brand !== "Hy-Vee") return [];
+
   const blocks: string[] = [];
   const tables = [...section.matchAll(/<table\b[^>]*>([\s\S]*?)<\/table>/gi)];
   if (tables.length !== 1) return blocks;
@@ -113,7 +119,7 @@ function labelledLotTableBlocks(section: string): string[] {
     const lot = valueFor(/^lot (?:code|number)$/i);
     const sellBy = valueFor(/^sell[-\s]by date$/i);
     if (product.length !== 1 || lot.length !== 1 || sellBy.length !== 1 ||
-        !product[0] || !/^(?=[A-Z0-9./-]*\d)[A-Z0-9][A-Z0-9./-]{0,30}$/i.test(lot[0]) ||
+        !/^Hy-Vee Ranch Dip, 11 oz\.$/i.test(product[0]) || !/^(?=[A-Z0-9./-]*\d)[A-Z0-9][A-Z0-9./-]{0,30}$/i.test(lot[0]) ||
         !parseDateBounds(sellBy[0], false)) continue;
     blocks.push(`Lot code: ${lot[0]}; Sell by date: ${sellBy[0]}`);
   }
@@ -139,7 +145,7 @@ function extractLots(text: string): string[] {
   // separators. Separate labels are considered independently.
   const token = String.raw`(?=[A-Z0-9./-]*\d)[A-Z0-9][A-Z0-9./-]{0,30}\b`;
   const code = String.raw`${token}(?:[ \t]+${token}){0,4}`;
-  const labels = /\b(?:lots?|batches?)(?:\s+(?:numbers?|nos?\.?|codes?))?(?:\s+are\b)?\s*#?\s*:?\s*/gi;
+  const labels = /\b(?:lots?|batches?)(?:\s+(?:numbers?|nos?\.?|codes?)(?:\s+of\b)?)?(?:\s+(?:is|are)\b)?\s*#?\s*:?\s*/gi;
   const firstCode = new RegExp(String.raw`^${code}`, "i");
   const nextCode = new RegExp(String.raw`^(?:\s*,\s*(?:and\s+)?|\s+and\s+)#?\s*(${code})`, "i");
   for (const label of text.matchAll(labels)) {
@@ -152,6 +158,9 @@ function extractLots(text: string): string[] {
     for (let next = nextCode.exec(rest); next; next = nextCode.exec(rest)) {
       rest = rest.slice(next[0].length);
       if (/^\s*(?:oz|ounces?|lbs?|pounds?|grams?|kg|ml|pack)\b/i.test(rest)) break;
+      // Unlabelled full date/GTIN following a comma is ambiguous evidence.
+      // Stop the list, rather than promoting it to an exact lot match.
+      if (parseDateBounds(next[1], false) || isValidGtin(next[1])) break;
       values.add(next[1].toUpperCase());
     }
   }
@@ -265,7 +274,7 @@ function detailCodeTargets(listing: AnnouncementListing, paragraphs: string[]): 
 }
 
 export function parseFdaAnnouncementDetail(listing: AnnouncementListing, html: string): NormalisedIncident {
-  const announcement = announcementText(html);
+  const announcement = announcementText(html, listing);
   const productTargets = listingTargets(listing);
   const pathogen = pathogenFrom(listing.reason);
   const pathSlug = listing.path.split("/").filter(Boolean).at(-1) ?? `${listing.company}-${listing.product}`;

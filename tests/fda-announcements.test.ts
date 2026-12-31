@@ -115,7 +115,7 @@ describe("FDA lot evidence boundaries", () => {
       "Ranch Dip in plastic 11 oz containers.", "Food &amp; Beverages", "Undeclared egg", "Superior Foods Company", "", "",
     ]] });
     // FDA's affected-product table and identifying statement, abridged.
-    const incident = parseFdaAnnouncementDetail(listing, `
+    const html = `
       <h2 id="recall-announcement">Company Announcement</h2>
       <p>Recalling a specific production lot of Hy-Vee brand 11 oz. Ranch Dip.</p>
       <table><tbody>
@@ -127,7 +127,14 @@ describe("FDA lot evidence boundaries", () => {
       </tbody></table>
       <p>Consumers should check the lot code and sell-by date regardless of which UPC appears on the container.</p>
       <h2>Company Contact Information</h2>
-    `);
+    `;
+    const incident = parseFdaAnnouncementDetail(listing, html);
+    const unrelated = parseFdaAnnouncementDetail(listing, html.replace("Hy-Vee Ranch Dip, 11 oz.", "Unrelated product"));
+    expect(unrelated.targets.filter(({ type }) => type === "lot")).toEqual([]);
+    const table = html.match(/<table>[\s\S]*?<\/table>/)?.[0] ?? "";
+    expect(table).not.toBe("");
+    const duplicateTable = parseFdaAnnouncementDetail(listing, html.replace(table, table + table));
+    expect(duplicateTable.targets.filter(({ type }) => type === "lot")).toEqual([]);
     const lots = incident.targets.filter(({ type }) => type === "lot");
     expect(lots.map(({ value }) => value)).toEqual(["32426"]);
     expect(lots[0].notes).toContain("Sell by date: January 19, 2027");
@@ -161,9 +168,11 @@ describe("FDA lot evidence boundaries", () => {
       <p>Lot number: 11.</p>
       <p>Lot 222, 11 oz container.</p>
       <p>Lot code 10662 5112 11, Best Before: October 22, 2027.</p>
+      <p>The lot number is ABC789, 12/31/2027.</p>
+      <p>Lot number of 444, 617390742863.</p>
       <h2>Company Contact Information</h2>
     `);
-    expect(incident.targets.filter(({ type }) => type === "lot").map(({ value }) => value)).toEqual(["CCS26229", "26229", "11", "222", "10662 5112 11"]);
+    expect(incident.targets.filter(({ type }) => type === "lot").map(({ value }) => value)).toEqual(["CCS26229", "26229", "11", "222", "10662 5112 11", "ABC789", "444"]);
     expect(incident.targets.filter(({ type }) => type === "gtin").map(({ value }) => value)).toEqual(["617390742863"]);
   });
 
