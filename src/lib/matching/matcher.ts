@@ -230,6 +230,14 @@ function targetMatchKind(
   identifiedBarcode: boolean,
 ): TargetMatchKind | null {
   if (target.matchType === "pattern") return safePatternMatches(target.value, candidate) ? "pattern" : null;
+  // Known FSA six-pack identity, as imported with its explicit pack size.
+  // Keep a bare name and quantity-only spellings at manual-review confidence;
+  // no singleton, other quantity, or loose substring is accepted by this rule.
+  if (target.type === "product" && target.value === "Walnut Whip 6 Pack (6 x 30g)") {
+    const packName = normalised.replace(/^nestle/, "");
+    return ["walnutwhip", "walnutwhip6pack", "walnutwhip6x30g", "walnutwhip6pack6x30g"].includes(packName)
+      ? "partialProduct" : null;
+  }
   if (normalised === target.valueNormalized) return "exact";
   if (target.type !== "product") return null;
   if (matchesRetailerPrefixedProduct(target.value, candidate)) return "retailerSuffix";

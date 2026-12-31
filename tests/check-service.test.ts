@@ -6,6 +6,8 @@ vi.mock("@/lib/products/enrich", () => ({ enrichObservation: mocks.enrich }));
 
 import { getCheckDataset } from "@/db/queries";
 import { checkProduct } from "@/lib/checks/service";
+import { parseFsaDetail } from "@/lib/incidents/fsa";
+import { serializeCheckResult } from "@/lib/integrations/serialize";
 import { emptyObservation } from "@/lib/domain/schemas";
 import type { DatasetStatus, MatchableIncident, MatchableTarget } from "@/lib/domain/types";
 import { normaliseCode, normaliseGtin, normaliseText } from "@/lib/matching/normalise";
@@ -82,6 +84,41 @@ describe("checkProduct", () => {
       matches: [],
     });
     expect(getCheckDataset).toHaveBeenCalledWith("UK");
+  });
+
+  it("checks the FSA Walnut Whip six-pack without broadening to single packs", async () => {
+    const imported = parseFsaDetail({
+      notation: "FSA-AA-63-2026", title: "Nestlé recalls Walnut Whip 6 Pack because of undeclared egg",
+      created: "2026-12-28", reportingBusiness: { commonName: "Nestlé" },
+      productDetails: [{ productName: "Walnut Whip", packSizeDescription: "6 x 30g",
+        batchDescription: [{ batchCode: "All batch codes", bestBeforeDescription: "All dates" }] }],
+    });
+    const warning = { ...imported, id: imported.sourceId, targets: imported.targets.map((t) => target(t.type, t.value, {
+      groupId: t.groupId ?? null, notes: t.notes ?? null, dateFrom: t.dateFrom ?? null, dateTo: t.dateTo ?? null,
+      confidence: t.confidence, weight: t.weight,
+    })) };
+    const pack = warning.targets.find((t) => t.type === "product");
+    expect(pack?.value).toBe("Walnut Whip 6 Pack (6 x 30g)");
+    expect(pack?.notes).toContain("outer multipack, not on individual wrappers");
+    expect(pack?.dateFrom).toBeNull();
+    expect(pack?.dateTo).toBeNull();
+    expect(warning.targets.filter((t) => t.type === "product")).toHaveLength(1);
+    expect(warning.targets.some((t) => t.type === "batch")).toBe(false);
+    mocks.dataset.mockResolvedValue({ incidents: [warning], status: healthyStatus });
+    for (const productName of ["Walnut Whip", "Walnut Whip 6 Pack", "Walnut Whip 6-pack", "Nestlé Walnut Whip 6 Pack",
+      "Walnut Whip 6 x 30g", "Nestlé Walnut Whip 6 x 30g", "Walnut Whip 6 Pack (6 x 30g)"]) {
+      for (const brand of [null, "Nestlé"]) {
+        const checked = await checkProduct({ ...emptyObservation(), productName, brand,
+          dates: { useBy: null, bestBefore: "2027-06-01", productionDate: null } }, "UK");
+        expect(checked.result).toMatchObject({ verdict: "MAYBE_YEET", matchLevel: "possible" });
+        const publicResult = serializeCheckResult(checked);
+        expect(publicResult.warnings[0]).toMatchObject({ packetReviewRequired: true });
+      }
+    }
+    for (const productName of ["Walnut Whip Single 30g", "Walnut Whip 30g", "Walnut Whip 3 Pack", "Walnut Whip 6 x 40g", "Walnut Whip Ice Cream"]) {
+      const checked = await checkProduct({ ...emptyObservation(), productName, brand: "Nestlé" }, "UK");
+      expect(checked.result.matches).toEqual([]);
+    }
   });
 
   it("preserves grouped batch matching and requires its date range to fit", async () => {
