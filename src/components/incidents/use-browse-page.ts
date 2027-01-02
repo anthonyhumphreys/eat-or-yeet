@@ -33,7 +33,7 @@ export function useBrowsePage(initial: BrowsePage | undefined, region: WarningRe
         let response = await read(changed ? null : page.nextCursor);
         let restart = false;
         if (response.status === 409) { response = await read(null); restart = true; }
-        if (!response.ok) throw new Error("Warnings could not be updated. Try again.");
+        if (!response.ok) throw new Error("Recalls could not be updated. Try again.");
         const next: BrowsePage = await response.json();
         if (controller.signal.aborted) return;
         setPage({ ...next, rows: changed || restart ? next.rows : [...page.rows, ...next.rows] });
@@ -43,7 +43,7 @@ export function useBrowsePage(initial: BrowsePage | undefined, region: WarningRe
           setNotice("The recall list changed. Showing the latest first page.");
         } else setLimit(current => Math.max(40, Math.min(current, Math.ceil(next.total / 40) * 40)));
       } catch {
-        if (!controller.signal.aborted) setFailure({ key: operationKey, message: "Warnings could not be updated. Try again." });
+        if (!controller.signal.aborted) setFailure({ key: operationKey, message: "Recalls could not be updated. Try again." });
       }
     }, changed ? 150 : 0);
     return () => { window.clearTimeout(timer); controller.abort(); };

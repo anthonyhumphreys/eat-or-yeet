@@ -29,7 +29,7 @@ const advancedFields: Field[] = [
   { key: "countryOfOrigin", label: "Country of origin", placeholder: "e.g. Spain" },
 ];
 
-export function ObservationForm({ observation, onSubmit, submitLabel = "Check published warnings", pending = false, heading, description }: { observation: ProductObservation; onSubmit: (observation: ProductObservation) => void; submitLabel?: string; pending?: boolean; heading?: string; description?: string }) {
+export function ObservationForm({ observation, onSubmit, submitLabel = "Search recalls", pending = false, heading, description }: { observation: ProductObservation; onSubmit: (observation: ProductObservation) => void; submitLabel?: string; pending?: boolean; heading?: string; description?: string }) {
   const [values, setValues] = useState(observation);
   const barcode = values.barcode ?? "";
   const barcodeInvalid = Boolean(barcode) && !isValidGtin(barcode);
@@ -85,7 +85,7 @@ export function ObservationForm({ observation, onSubmit, submitLabel = "Check pu
         </div>
       </details>
 
-      <Button disabled={pending || !hasEvidence || barcodeInvalid} variant="solid" size="lg" className="mt-6 h-13 w-full rounded-full text-base font-bold">{pending ? "Checking published warnings…" : submitLabel}</Button>
+      <Button disabled={pending || !hasEvidence || barcodeInvalid} variant="solid" size="lg" className="mt-6 h-13 w-full rounded-full text-base font-bold">{pending ? "Searching recalls…" : submitLabel}</Button>
     </form>
   );
 }

@@ -1,0 +1,85 @@
+<mxfile>
+  <diagram id="ia3" name="03  ·  How shoppers reach a recall">
+    <mxGraphModel grid="1" page="0" background="#19191f">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="browse" value="&lt;b&gt;What’s been recalled?&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Start on Home&lt;/span&gt;" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;rounded=1;arcSize=16;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=16;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="12" y="10" width="238" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="shared" value="&lt;b&gt;Someone sent a link&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Open a recall or shared result&lt;/span&gt;" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;rounded=1;arcSize=16;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=16;spacing=4;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="290" y="10" width="238" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="pack" value="&lt;b&gt;I have a food pack&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Choose Search&lt;/span&gt;" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;rounded=1;arcSize=16;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=16;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="568" y="10" width="238" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="list" value="&lt;b&gt;Filter recalls&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Type a name or choose a type&lt;br&gt;Narrow by category or shop&lt;/span&gt;" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;rounded=1;arcSize=16;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=16;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="12" y="145" width="238" height="83" as="geometry" />
+        </mxCell>
+        <mxCell id="link" value="&lt;b&gt;Shared result · /s/[id]&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Read the saved outcome&lt;br&gt;Open a linked recall if available&lt;/span&gt;" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;rounded=1;arcSize=16;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=16;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="290" y="145" width="238" height="83" as="geometry" />
+        </mxCell>
+        <mxCell id="input" value="&lt;b&gt;Search food recalls&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Scan or enter a barcode&lt;br&gt;Enter label details&lt;/span&gt;" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;rounded=1;arcSize=16;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=16;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="568" y="145" width="238" height="83" as="geometry" />
+        </mxCell>
+        <mxCell id="returnList" value="&lt;b&gt;Back to recalls&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Restore filters, loaded rows&lt;br&gt;and the selected recall&lt;/span&gt;" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;rounded=1;arcSize=16;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=16;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="12" y="308" width="238" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="recall" value="&lt;b&gt;Recall details&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Affected products, codes&lt;br&gt;and what to do&lt;/span&gt;" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;rounded=1;arcSize=16;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=16;spacing=4;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="290" y="308" width="238" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="outcome" value="&lt;b&gt;Search result&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Review the evidence&lt;br&gt;Add details or retry if needed&lt;/span&gt;" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;rounded=1;arcSize=16;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=16;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="568" y="308" width="238" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="source" value="&lt;b&gt;Official notice&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Read the original advice&lt;/span&gt;" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;rounded=1;arcSize=16;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=16;spacing=4;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="290" y="484" width="238" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="uncertain" value="&lt;b&gt;No matching warning&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px&quot;&gt;Review coverage and time&lt;br&gt;No match cannot establish safety&lt;/span&gt;" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;rounded=1;arcSize=16;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=16;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="568" y="484" width="238" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="link0" value="browse" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;endArrow=block;endFill=1;fontSize=13;labelBackgroundColor=#2a2a32;" edge="1" source="browse" target="list" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link1" value="result URL" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;endArrow=block;endFill=1;fontSize=13;labelBackgroundColor=#2a2a32;" edge="1" source="shared" target="link" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link2" value="food only" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;endArrow=block;endFill=1;fontSize=13;labelBackgroundColor=#2a2a32;" edge="1" source="pack" target="input" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link3" value="submit" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;endArrow=block;endFill=1;fontSize=13;labelBackgroundColor=#2a2a32;" edge="1" source="input" target="outcome" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link4" value="open a row" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;endArrow=block;endFill=1;fontSize=13;labelBackgroundColor=#2a2a32;exitX=1;exitY=0.9;entryX=0.15;entryY=0;" edge="1" source="list" target="recall" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link5" value="linked recall" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;endArrow=block;endFill=1;fontSize=13;labelBackgroundColor=#2a2a32;entryX=0.7;entryY=0;" edge="1" source="link" target="recall" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link6" value="match" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;endArrow=block;endFill=1;fontSize=13;labelBackgroundColor=#2a2a32;" edge="1" source="outcome" target="recall" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link7" value="back" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;endArrow=block;endFill=1;fontSize=13;labelBackgroundColor=#2a2a32;" edge="1" source="recall" target="returnList" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link8" value="read source" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;endArrow=block;endFill=1;fontSize=13;labelBackgroundColor=#2a2a32;" edge="1" source="recall" target="source" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link9" value="no match" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;endArrow=block;endFill=1;fontSize=13;labelBackgroundColor=#2a2a32;" edge="1" source="outcome" target="uncertain" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link10" value="direct" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;endArrow=block;endFill=1;fontSize=13;labelBackgroundColor=#2a2a32;exitX=0;exitY=0.5;entryX=0.36;entryY=0;" edge="1" source="shared" target="recall" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="270" y="42" />
+              <mxPoint x="270" y="250" />
+              <mxPoint x="376" y="250" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link11" value="food only" style="fillColor=#2a2a32;strokeColor=#5a5a66;fontColor=#e8e8ec;fontFamily=Helvetica;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;endArrow=block;endFill=1;fontSize=13;labelBackgroundColor=#2a2a32;exitX=0.92;exitY=0;entryX=0;entryY=0.85;" edge="1" source="recall" target="input" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

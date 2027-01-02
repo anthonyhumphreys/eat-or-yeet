@@ -10,7 +10,7 @@ function subscribe(listener: () => void) {
 function visible() { return document.visibilityState === "visible"; }
 function serverVisible() { return true; }
 
-export function CheckProgress({ region, message = "Checking published warnings" }: { region?: string; message?: string }) {
+export function CheckProgress({ region, message = "Searching recalls" }: { region?: string; message?: string }) {
   const isVisible = useSyncExternalStore(subscribe, visible, serverVisible);
   return (
     <div className="grid min-h-72 place-items-center rounded-xl bg-card p-8 text-center" role="status" aria-live="polite">

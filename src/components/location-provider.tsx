@@ -45,7 +45,7 @@ export function LocationProvider({ initialRegion, hasSavedRegion = false, sugges
     startTransition(() => {
       setOptimisticRegion(nextRegion);
       setSelection((current) => ({ ...current, preference: nextRegion, confirmed: true }));
-      if (pathname === "/" || pathname === "/incidents" || searchParams.has("region")) {
+      if (pathname === "/" || searchParams.has("region")) {
         const params = new URLSearchParams(searchParams.toString());
         params.set("region", nextRegion);
         params.delete("store");

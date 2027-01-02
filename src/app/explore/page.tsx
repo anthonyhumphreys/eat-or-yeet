@@ -21,7 +21,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
   const featured = urlFor("/explore", effective) === "/explore" ? byId("cucumbers") : undefined;
   return (
     <>
-      <h1>Recall atlas</h1>
+      <h1>Explore recalls</h1>
       <p className="ex-lead">Follow food notices across borders. See who published them and what changed.</p>
       <FilterBar value={effective} path="/explore" advanced />
       <div className="ex-actions">

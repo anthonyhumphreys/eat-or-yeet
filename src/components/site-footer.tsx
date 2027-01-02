@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ThemeToggle } from "./theme-toggle";
 import { AnalyticsPreferencesButton } from "./analytics-consent";
 
 export function SiteFooter() {
@@ -7,7 +8,7 @@ export function SiteFooter() {
       <div className="page-shell flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="mb-1">Provided by <Link className="underline underline-offset-4" href="/terms">Lexio Apps Ltd</Link>.</p>
-          <p>Published warning checks with the source, date, and region shown.</p>
+          <p>Recalls with their source, date and region.</p>
           <p className="mt-2">
             Thank you to our sponsor,{" "}
             <a href="https://www.firecrawl.dev/" target="_blank" rel="sponsored noopener noreferrer" aria-label="Firecrawl, opens in a new tab" className="inline-block rounded-sm py-1 font-semibold underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">Firecrawl</a>,
@@ -21,11 +22,12 @@ export function SiteFooter() {
           </p>
         </div>
         <nav className="flex flex-wrap gap-x-4 gap-y-1" aria-label="Footer navigation">
+          <ThemeToggle />
           <AnalyticsPreferencesButton />
           <Link className="inline-flex min-h-11 items-center rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50" href="/privacy">Privacy</Link>
           <Link className="inline-flex min-h-11 items-center rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50" href="/terms">Terms</Link>
           <Link className="inline-flex min-h-11 items-center rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50" href="/support">Support</Link>
-          <Link className="inline-flex min-h-11 items-center rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50" href="/incidents">Current warnings</Link>
+          <Link className="inline-flex min-h-11 items-center rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50" href="/">Recalls</Link>
           <Link className="inline-flex min-h-11 items-center rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50" href="/integrations">Integrations</Link>
         </nav>
       </div>

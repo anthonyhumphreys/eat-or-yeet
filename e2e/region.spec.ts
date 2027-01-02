@@ -77,7 +77,7 @@ test("saved regions hide repeated questions and the header can change a check", 
     checkedRegion = route.request().postDataJSON().region;
     await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "Test response" }) });
   });
-  await page.getByRole("button", { name: "Check published warnings" }).click();
+  await page.getByRole("button", { name: "Search recalls" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "Test response" })).toBeVisible();
   expect(checkedRegion).toBe("US");
 });
@@ -96,7 +96,7 @@ test("checking a US recall preserves its region despite a saved UK preference", 
   await context.addCookies([{ name: "eat-or-yeet-region", value: "UK", url: baseURL! }]);
   await page.goto("/?region=US");
   await page.locator('a[href^="/incidents/"]').first().click();
-  const check = page.getByRole("link", { name: "Check your pack", exact: true });
+  const check = page.getByRole("link", { name: "Search by label", exact: true });
   await expect(check).toHaveAttribute("href", "/search?mode=details&region=US");
   await check.click();
   await expect(page.getByRole("combobox", { name: "Warning location", exact: true })).toHaveValue("US");
@@ -106,7 +106,7 @@ test("checking a US recall preserves its region despite a saved UK preference", 
     await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "Test response" }) });
   });
   await page.getByLabel("Product name").fill("Example recalled food");
-  await page.getByRole("button", { name: "Check published warnings" }).click();
+  await page.getByRole("button", { name: "Search recalls" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "Test response" })).toBeVisible();
   expect(checkedRegion).toBe("US");
 });

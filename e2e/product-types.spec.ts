@@ -9,6 +9,7 @@ test("switching from a food category to Medical clears the category and restores
   const kinds = page.getByRole("group", { name: "Filter by kind of product" });
   const categories = page.getByRole("group", { name: "Filter by category" });
   await expect(kinds).toBeVisible();
+  await page.getByRole("button", { name: "Filters" }).click();
   await categories.getByRole("link", { name: /^Snacks & sweets/ }).click();
   await expect(page).toHaveURL(/category=Snacks/);
 
@@ -29,18 +30,18 @@ test("switching from a food category to Medical clears the category and restores
   await expect(page.getByText(/Current recall status is unverified/)).toBeVisible();
   await expect(page.getByText(/Published recall report/)).toBeVisible();
   await expect(page.getByText(/Active recall ·/)).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Check your pack", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Search by label", exact: true })).toHaveCount(0);
 });
 
 test("a medicine search with no matches offers pharmacist advice instead of the food checker", async ({ page }) => {
   await page.goto("/?region=US&type=Medical&q=zzzznotarealmedicine");
-  await expect(page.getByRole("main").getByText("No recall reports match.")).toBeVisible();
+  await expect(page.getByRole("main").getByText("No recalls match.")).toBeVisible();
   await expect(page.getByRole("main").getByText(/For a medicine, check the latest official information or ask a pharmacist/)).toBeVisible();
-  await expect(page.getByRole("link", { name: "Check its codes and dates", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Search by barcode or label", exact: true })).toHaveCount(0);
 });
 
 test("food recall pages preserve the recall region when checking a pack", async ({ page }) => {
   await page.goto("/?region=UK&type=Food");
   await page.locator("#warnings li a").first().click();
-  await expect(page.getByRole("link", { name: "Check your pack", exact: true })).toHaveAttribute("href", "/search?mode=details&region=UK");
+  await expect(page.getByRole("link", { name: "Search by label", exact: true })).toHaveAttribute("href", "/search?mode=details&region=UK");
 });

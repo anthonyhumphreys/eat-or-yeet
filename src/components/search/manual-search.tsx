@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, PackageSearch, ScanBarcode } from "lucide-react";
+import { Camera, ChevronDown, PackageSearch, ScanBarcode } from "lucide-react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useState } from "react";
@@ -19,7 +19,7 @@ import type { ProductObservation } from "@/lib/domain/schemas";
 import { isValidGtin } from "@/lib/domain/gtin";
 
 const VerdictView = dynamic(() => import("@/components/verdict/verdict-view").then((module) => module.VerdictView), {
-  loading: () => <CheckProgress message="Opening your warning check…" />,
+  loading: () => <CheckProgress message="Opening your search result…" />,
 });
 
 type SearchMode = "barcode" | "details";
@@ -53,12 +53,12 @@ export function ManualSearch({ initialMode = "barcode" }: { initialMode?: Search
 
   return (
     <form aria-busy={pending} onSubmit={(event) => { event.preventDefault(); if (hasEvidence && !barcodeInvalid && !pending) void check(observation); }}>
-      <h1 className="text-[2rem] font-black leading-[1.05] tracking-[-0.035em] sm:text-5xl">Type it in</h1>
-      <p className="mt-3 max-w-xl text-base leading-7 text-muted-foreground">Checking against current <span className="font-semibold text-foreground">{regionNames[region]}</span> warnings. <Link href="/scan" className="font-semibold text-foreground underline underline-offset-4 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">Scan with your camera</Link> instead.</p>
+      <h1 className="text-[2rem] font-black leading-[1.05] tracking-[-0.035em] sm:text-5xl">Search food recalls</h1>
+      <p className="mt-3 max-w-xl text-base leading-7 text-muted-foreground">Search current <span className="font-semibold text-foreground">{regionNames[region]}</span> recalls by barcode or label details.</p>
 
       <fieldset disabled={pending} className="min-w-0">
         <fieldset className="mt-6">
-          <legend className="sr-only">Check by</legend>
+          <legend className="sr-only">Search by</legend>
           <div className="flex rounded-full border bg-muted/60 p-0.5 sm:inline-flex">
             {tab("barcode", ScanBarcode, "Barcode")}
             {tab("details", PackageSearch, "Label details")}
@@ -67,6 +67,9 @@ export function ManualSearch({ initialMode = "barcode" }: { initialMode?: Search
 
         {mode === "barcode" ? (
           <div className="py-7">
+            <Link href={`/search?mode=scan&region=${region}`} className="mb-5 inline-flex min-h-11 items-center gap-2 rounded-full border px-5 text-sm font-bold hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+              <Camera className="size-4" aria-hidden />Scan barcode
+            </Link>
             <BarcodeField id="manual-barcode" value={barcode} onChange={(value) => update("barcode", value)} />
           </div>
         ) : (
@@ -93,7 +96,7 @@ export function ManualSearch({ initialMode = "barcode" }: { initialMode?: Search
           </div>
         )}
 
-        <Button disabled={pending || !hasEvidence || barcodeInvalid} variant="solid" size="lg" className="h-13 w-full rounded-full text-base font-bold">{pending ? "Checking published warnings…" : "Check published warnings"}</Button>
+        <Button disabled={pending || !hasEvidence || barcodeInvalid} variant="solid" size="lg" className="h-13 w-full rounded-full text-base font-bold">{pending ? "Searching recalls…" : "Search recalls"}</Button>
       </fieldset>
       <p role="status" aria-live="polite" className="mt-3 min-h-6 text-sm text-muted-foreground">{pending ? `Comparing your pack details with current ${region} warnings…` : ""}</p>
       {error ? <p role="alert" className="mt-4 rounded-lg bg-yeet-soft p-4 text-sm font-medium text-yeet">{error}</p> : null}

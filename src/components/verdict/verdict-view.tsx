@@ -197,7 +197,7 @@ export function VerdictView({ result, onReset, onEdit, onRetry }: { result: Verd
           {result.verdict !== "EAT" && result.matchLevel !== "none" ? <Badge variant="outline" className="mt-5 border-current/30 bg-transparent">{matchLevelNames[result.matchLevel]}</Badge> : null}
           <p className="mt-5 text-sm font-medium">{`${dataIncomplete ? "Check attempted for" : "Checked against"} published ${regions.length ? `${regions.join(" + ")} ` : ""}warnings${checkedAt ? ` · ${checkedAt}` : ""}`}</p>
           {onEdit || (dataIncomplete && onRetry) ? <div className="mt-6 flex flex-wrap gap-3 border-t border-current/20 pt-4">
-            {dataIncomplete && onRetry ? <Button type="button" size="sm" variant="solid" className="rounded-full" onClick={onRetry}><RotateCcw aria-hidden />Check again</Button> : null}
+            {dataIncomplete && onRetry ? <Button type="button" size="sm" variant="solid" className="rounded-full" onClick={onRetry}><RotateCcw aria-hidden />Search again</Button> : null}
             {onEdit ? <Button type="button" size="sm" variant={needsDetails ? "solid" : "outline"} className={needsDetails ? "rounded-full" : "rounded-full border-current/30 bg-transparent hover:bg-background/40"} onClick={onEdit}><Pencil aria-hidden />{extraDetails ? "Edit details" : "Add label details"}</Button> : null}
           </div> : null}
         </div>
@@ -216,7 +216,7 @@ export function VerdictView({ result, onReset, onEdit, onRetry }: { result: Verd
           </dl>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button asChild variant="secondary"><a href={officialSource?.url} target="_blank" rel="noreferrer">{officialSource?.label}<ExternalLink aria-hidden /></a></Button>
-            <Button asChild variant="outline"><Link href={`/incidents/${topMatch.incident.slug}`}>Full warning</Link></Button>
+            <Button asChild variant="outline"><Link href={`/incidents/${topMatch.incident.slug}`}>View recall</Link></Button>
           </div>
           {officialSource?.note ? <p className="mt-3 text-xs leading-5 text-muted-foreground">{officialSource?.note}</p> : null}
         </section>
@@ -245,7 +245,7 @@ export function VerdictView({ result, onReset, onEdit, onRetry }: { result: Verd
 
       <div className="grid gap-3 sm:grid-cols-2">
         {needsDetails ? null : <Button onClick={() => void shareResult()} variant="solid" size="lg" className="h-11 rounded-full font-bold"><Share2 aria-hidden />Share result</Button>}
-        <Button onClick={onReset} variant="ghost" className={needsDetails ? "sm:col-span-2" : ""}><RotateCcw aria-hidden />Check something else</Button>
+        <Button onClick={onReset} variant="ghost" className={needsDetails ? "sm:col-span-2" : ""}><RotateCcw aria-hidden />New search</Button>
       </div>
       {shareStatus ? <p className="rounded-xl bg-card p-4 text-sm" role="status" aria-live="polite">{shareStatus}</p> : null}
       {fallbackUrl ? <div className="space-y-2 rounded-xl bg-card p-4"><Label htmlFor="share-fallback-url">Share link</Label><textarea id="share-fallback-url" readOnly value={fallbackUrl} onFocus={(event) => event.currentTarget.select()} rows={2} className="w-full rounded-md border bg-background px-3 py-2 text-sm leading-6 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50" /><a href={fallbackUrl.split("\n").at(-1) ?? fallbackUrl} className="inline-flex min-h-10 items-center font-semibold underline underline-offset-4">Open link</a></div> : null}

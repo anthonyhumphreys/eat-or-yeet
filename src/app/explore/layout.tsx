@@ -15,7 +15,7 @@ export default function ExploreLayout({ children }: { children: React.ReactNode 
       {children}
       <div className="ex-bottom">
         <Link href="/explore/coverage">Sources, coverage and corrections</Link>
-        <Link href="/incidents">Browse current recalls</Link>
+        <Link href="/">Browse current recalls</Link>
       </div>
     </div>
   );

@@ -50,7 +50,7 @@ export default async function NotionInstallationPage({ searchParams }: { searchP
               <li>Tick Bought after buying an item.</li>
             </ol>
             <a className={`${linkClass} mt-3`} href={notionTemplateUrl}>Get the Notion template</a>
-            <p className="mt-3 text-sm leading-6 text-muted-foreground">Until reviews are available, <Link className={linkClass} href="/search">check your packet on this site</Link>.</p>
+            <p className="mt-3 text-sm leading-6 text-muted-foreground">Until reviews are available, <Link className={linkClass} href="/search">search by barcode or label on this site</Link>.</p>
           </section>
         )}
 
@@ -75,7 +75,7 @@ export default async function NotionInstallationPage({ searchParams }: { searchP
 
         <section className="mt-10 border-t pt-8" aria-labelledby="manual-checks">
           <h2 id="manual-checks" className="text-2xl font-black tracking-tight">Check without connecting</h2>
-          <p className="mt-3 leading-7 text-muted-foreground">You can use the template without giving us access to your Notion account or list. Open <Link className={linkClass} href="/search">Check a product</Link>, choose UK or US and enter its barcode or choose Label details. We receive the product details you submit for that check. Results appear on this website; you can copy them into Notion yourself.</p>
+          <p className="mt-3 leading-7 text-muted-foreground">You can use the template without giving us access to your Notion account or list. Open <Link className={linkClass} href="/search">Search food recalls</Link>, choose UK or US and enter its barcode or choose Label details. We receive the product details you submit for that check. Results appear on this website; you can copy them into Notion yourself.</p>
         </section>
       </div>
     </div>

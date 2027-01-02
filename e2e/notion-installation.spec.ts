@@ -10,7 +10,7 @@ test("disabled Notion entry explains availability without an install button", as
   await expect(page.getByRole("heading", { name: "Get the template now" })).toBeVisible();
   await expect(page.getByRole("link", { name: /^Add to Notion/ })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Get the Notion template" })).toHaveAttribute("href", /notion\.site/);
-  await expect(page.getByRole("link", { name: "check your packet on this site" })).toHaveAttribute("href", "/search");
+  await expect(page.getByRole("link", { name: "search by barcode or label on this site" })).toHaveAttribute("href", "/search");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 

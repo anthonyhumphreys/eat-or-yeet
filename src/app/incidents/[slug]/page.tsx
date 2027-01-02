@@ -25,7 +25,7 @@ const FDA = "U.S. Food and Drug Administration";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const incident = await getIncidentBySlug(slug);
-  if (!incident) return { title: "Warning not found" };
+  if (!incident) return { title: "Recall not found" };
   const name = recallName(incident);
   return { title: `${name.product} ${name.notice === "report" ? "safety report" : name.notice === "alert" ? "safety alert" : "recall"}`, description: incident.summary.slice(0, 160), alternates: { canonical: `/incidents/${slug}` } };
 }
@@ -51,7 +51,7 @@ export default async function IncidentPage({ params, searchParams }: { params: P
   const medicine = types.includes("Medical");
   const noticeLabel = name.notice === "report" ? "Safety report" : name.notice === "alert" ? "Safety alert" : null;
   const badge = noticeLabel ?? (medicine ? "Published recall report" : incident.status === "resolved" ? "Resolved recall" : "Active recall");
-  const seeAll = toy ? { href: filterUrl("/incidents", incident.region, { q: "", type: "Toys" }), label: `See all ${incident.region} toy recalls` } : { href: listUrl, label: `See all ${incident.region} recall reports` };
+  const seeAll = toy ? { href: filterUrl("/", incident.region, { q: "", type: "Toys" }), label: `See all ${incident.region} toy recalls` } : { href: `/?region=${incident.region}`, label: `See all ${incident.region} recalls` };
 
   return (
     <article className="page-shell py-6 sm:py-10">
@@ -81,9 +81,9 @@ export default async function IncidentPage({ params, searchParams }: { params: P
               <div className="mt-5 flex flex-col gap-3 border-t border-yeet/20 pt-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <h3 className="font-bold">Have one at home?</h3>
-                  <p className="text-sm leading-6">Check your pack’s codes and dates against this recall.</p>
+                  <p className="text-sm leading-6">Use the codes and dates on your pack to search food recalls.</p>
                 </div>
-                <Button asChild variant="solid" className="h-11 shrink-0 rounded-full px-5 font-bold"><Link href={`/search?mode=details&region=${incident.region}`}>Check your pack<ArrowRight aria-hidden /></Link></Button>
+                <Button asChild variant="solid" className="h-11 shrink-0 rounded-full px-5 font-bold"><Link href={`/search?mode=details&region=${incident.region}`}>Search by label<ArrowRight aria-hidden /></Link></Button>
               </div>
             ) : toy ? (
               <div className="mt-5 border-t border-yeet/20 pt-4">
